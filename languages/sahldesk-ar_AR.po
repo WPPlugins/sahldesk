@@ -1,0 +1,358 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SahlDesk 1.6.73\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-06 15:00+0000\n"
+"PO-Revision-Date: 2026-09-06 15:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: sahldesk\n"
+
+msgid "1-Click WooCommerce RMA Return Button"
+msgstr "زر إرجاع الطلبات بضغطة زر لمتجر ووكومرس"
+
+msgid "14-Day Money Back Guarantee"
+msgstr "ضمان استرداد الأموال لمدة 14 يوماً"
+
+msgid "A confirmation email has been sent."
+msgstr "تم إرسال بريد إلكتروني للتأكيد."
+
+msgid "AI-Powered Inbox & Smart Drafts"
+msgstr "صندوق الوارد الذكي والمسودات التلقائية بالذكاء الاصطناعي"
+
+msgid "Active Plan"
+msgstr "الخطة الحالية"
+
+msgid "Admin Email"
+msgstr "البريد الإلكتروني للمسؤول"
+
+msgid "Admin Name"
+msgstr "اسم المسؤول"
+
+msgid "Advanced Analytics & Reports"
+msgstr "تقارير متقدمة وتحليلات الأداء"
+
+msgid "Agent Roles & Permissions"
+msgstr "أدوار وكلاء الدعم وإدارة الصلاحيات"
+
+msgid "Allow Guest Tickets"
+msgstr "السماح بتذاكر الزوار"
+
+msgid "Already have an account? Enter API Key"
+msgstr "لديك حساب بالفعل؟ أدخل مفتاح API"
+
+msgid "An account with this email already exists."
+msgstr "يوجد حساب مسجل بالفعل بهذا البريد الإلكتروني."
+
+msgid "Automatically create default support pages (/submit-ticket and /support-portal)"
+msgstr "إنشاء صفحات الدعم الافتراضية تلقائياً (/submit-ticket و /support-portal)"
+
+msgid "Available Shortcodes"
+msgstr "الأكواد القصيرة المتاحة"
+
+msgid "Billed Annually"
+msgstr "الدفع السنوي"
+
+msgid "Billed Monthly"
+msgstr "الدفع الشهري"
+
+msgid "Cancel anytime in 1-click"
+msgstr "إلغاء الاشتراك في أي وقت بضغطة واحدة"
+
+msgid "Canned Responses"
+msgstr "الردود الجاهزة"
+
+msgid "Canned Responses & Quick Replies"
+msgstr "الردود الجاهزة والمسبقة لتسريع الخدمة"
+
+msgid "Categories"
+msgstr "التصنيفات"
+
+msgid "Category"
+msgstr "التصنيف"
+
+msgid "Choose File"
+msgstr "اختر ملفاً"
+
+msgid "Community Support"
+msgstr "دعم المجتمع"
+
+msgid "Company Name"
+msgstr "اسم الشركة"
+
+msgid "Company registered successfully!"
+msgstr "تم تسجيل الشركة بنجاح!"
+
+msgid "Configure your SahlDesk API credentials and widget appearance. These settings control how SahlDesk interacts with your WordPress site."
+msgstr "قم بتهيئة بيانات اعتماد واجهة برمجة تطبيقات SahlDesk ومظهر أداة الدعم. تتحكم هذه الإعدادات في كيفية تفاعل SahlDesk مع موقع ووردبريس الخاص بك."
+
+msgid "Connect API Key"
+msgstr "ربط مفتاح API"
+
+msgid "Connection failed. Please check your API key."
+msgstr "فشل الاتصال. يرجى التحقق من مفتاح API الخاص بك."
+
+msgid "Create Account & Connect"
+msgstr "إنشاء حساب والربط"
+
+msgid "Current Active Plan"
+msgstr "خطتك الحالية النشطة"
+
+msgid "Custom Ticket Sub-Statuses"
+msgstr "حالات التذاكر الفرعية ومراحل العمل"
+
+msgid "Default Slug"
+msgstr "الرابط الافتراضي"
+
+msgid "Default support pages created successfully."
+msgstr "تم إنشاء صفحات الدعم الافتراضية بنجاح."
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Email already exists."
+msgstr "البريد الإلكتروني مستخدم بالفعل."
+
+msgid "Embeddable Support Shortcodes"
+msgstr "أكواد الدعم القصيرة القابلة للتضمين"
+
+msgid "Embeds single ticket details (requires ?ticket_id=ID in the URL)."
+msgstr "تضمين تفاصيل تذكرة محددة (يتطلب ?ticket_id=ID في الرابط)."
+
+msgid "Embeds the customer support portal where users can view and reply to their tickets."
+msgstr "تضمين بوابة دعم العملاء حيث يمكن للمستخدمين استعراض تذاكرهم والرد عليها."
+
+msgid "Embeds the standalone customer login form."
+msgstr "تضمين نموذج تسجيل دخول العملاء المستقل."
+
+msgid "Embeds the standalone customer registration form."
+msgstr "تضمين نموذج تسجيل حساب جديد للعملاء المستقل."
+
+msgid "Embeds the ticket submission form where customers or guests can open a new ticket."
+msgstr "تضمين نموذج إرسال التذاكر حيث يمكن للعملاء أو الزوار فتح تذكرة جديدة."
+
+msgid "Enable passwordless guest tickets via Magic Links."
+msgstr "تفعيل تذاكر الزوار بدون كلمة مرور عبر الروابط السحرية."
+
+msgid "Everything in Free, plus:"
+msgstr "كل ميزات الخطة المجانية، بالإضافة إلى:"
+
+msgid "Failed to connect to SahlDesk API."
+msgstr "فشل الاتصال بخوادم SahlDesk."
+
+msgid "File must be under 5MB."
+msgstr "يجب أن يكون حجم الملف أقل من 5 ميجابايت."
+
+msgid "Floating Support Widget"
+msgstr "أداة الدعم الفني العائمة"
+
+msgid "Free"
+msgstr "مجاناً"
+
+msgid "Free Plan"
+msgstr "الخطة المجانية"
+
+msgid "Frontend Pages & Shortcodes"
+msgstr "صفحات الموقع والأكواد القصيرة (Shortcodes)"
+
+msgid "General Settings"
+msgstr "الإعدادات العامة"
+
+msgid "Generate / Restore Default Support Pages"
+msgstr "إنشاء / استعادة صفحات الدعم الافتراضية"
+
+msgid "Guest Tickets & Magic Links"
+msgstr "تذاكر الزوار والروابط السحرية"
+
+msgid "Hide"
+msgstr "إخفاء"
+
+msgid "How can we help?"
+msgstr "كيف يمكننا مساعدتك؟"
+
+msgid "Inbox"
+msgstr "صندوق الوارد"
+
+msgid "Invalid email handle provided."
+msgstr "معرف البريد الإلكتروني غير صالح."
+
+msgid "License / API Key"
+msgstr "مفتاح الترخيص / API"
+
+msgid "Missing required fields."
+msgstr "يرجى ملء جميع الحقول المطلوبة."
+
+msgid "Money Back Guarantee"
+msgstr "ضمان استرداد الأموال"
+
+msgid "Name (Optional)"
+msgstr "الاسم (اختياري)"
+
+msgid "No file chosen"
+msgstr "لم يتم اختيار ملف"
+
+msgid "No ticket specified."
+msgstr "لم يتم تحديد تذكرة."
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Phone Number"
+msgstr "رقم الهاتف"
+
+msgid "Please fill out this field."
+msgstr "يرجى تعبئة هذا الحقل."
+
+msgid "Please fill out your email and issue."
+msgstr "يرجى كتابة البريد الإلكتروني وتفاصيل المشكلة."
+
+msgid "Priority Email & Ticket Support"
+msgstr "أولوية الدعم الفني عبر البريد والتذاكر"
+
+msgid "Pro Plan"
+msgstr "خطة Pro"
+
+msgid "Registration failed. Please try again."
+msgstr "فشل التسجيل. يرجى المحاولة مرة أخرى."
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "Return Item / Support"
+msgstr "إرجاع المنتج / الدعم"
+
+msgid "SahlDesk"
+msgstr "SahlDesk"
+
+msgid "SahlDesk Configuration"
+msgstr "إعدادات SahlDesk"
+
+msgid "SahlDesk License Key"
+msgstr "مفتاح ترخيص SahlDesk"
+
+msgid "SahlDesk Setup"
+msgstr "إعداد SahlDesk"
+
+msgid "SahlDesk Setup Wizard"
+msgstr "معالج إعداد SahlDesk"
+
+msgid "Save 20%"
+msgstr "وفر 20%"
+
+msgid "Save Configuration"
+msgstr "حفظ الإعدادات"
+
+msgid "Secure checkout powered by Freemius"
+msgstr "دفع آمن ومحمي بواسطة Freemius"
+
+msgid "Security check failed."
+msgstr "فشل التحقق الأمني."
+
+msgid "Select the primary color for the floating support widget."
+msgstr "اختر اللون الأساسي لأداة الدعم الفني العائمة."
+
+msgid "Send Message"
+msgstr "إرسال الرسالة"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Settings saved."
+msgstr "تم حفظ الإعدادات بنجاح."
+
+msgid "Shortcode"
+msgstr "الكود القصير"
+
+msgid "Show"
+msgstr "عرض"
+
+msgid "Show/Hide API Key"
+msgstr "إظهار/إخفاء مفتاح API"
+
+msgid "Something went wrong. Please try again."
+msgstr "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+
+msgid "Start 14-Day Free Trial"
+msgstr "ابدأ التجربة المجانية (14 يوماً)"
+
+msgid "Sub-Statuses"
+msgstr "الحالات الفرعية"
+
+msgid "Submit a Ticket"
+msgstr "إرسال تذكرة"
+
+msgid "Supercharge your customer support with AI automation, agent roles, canned responses, advanced reporting, and custom statuses."
+msgstr "ارتقِ بخدمة عملائك مع الأتمتة الذكية، أدوار فريق العمل، الردود الجاهزة، التقارير المتقدمة، والحالات المخصصة."
+
+msgid "Support"
+msgstr "الدعم الفني"
+
+msgid "Support Email Handle"
+msgstr "معرف بريد الدعم"
+
+msgid "Support Portal"
+msgstr "بوابة الدعم"
+
+msgid "Support pages already exist."
+msgstr "صفحات الدعم موجودة بالفعل."
+
+msgid "This email handle is already taken. Please choose another one."
+msgstr "معرف البريد الإلكتروني هذا مستخدم بالفعل. يرجى اختيار معرف آخر."
+
+msgid "Ticket Categories"
+msgstr "تصنيفات التذاكر"
+
+msgid "Ticket Created"
+msgstr "تم إنشاء التذكرة"
+
+msgid "Unlimited Tickets"
+msgstr "تذاكر غير محدودة"
+
+msgid "Upgrade"
+msgstr "الترقية"
+
+msgid "Upgrade to Pro"
+msgstr "الترقية إلى Pro"
+
+msgid "Upgrade to SahlDesk Pro"
+msgstr "الترقية إلى SahlDesk Pro"
+
+msgid "User Roles"
+msgstr "أدوار المستخدمين"
+
+msgid "Widget Theme Color"
+msgstr "لون مظهر أداة الدعم"
+
+msgid "You can embed SahlDesk forms and portals anywhere on your site using shortcodes, or automatically generate default pages."
+msgstr "يمكنك تضمين نماذج وبوابات SahlDesk في أي مكان بموقعك باستخدام الأكواد القصيرة، أو إنشاء الصفحات الافتراضية تلقائياً."
+
+msgid "Your unique API key from the SahlDesk portal."
+msgstr "مفتاح API الفريد الخاص بك من بوابة SahlDesk."
+
+msgid "billed annually"
+msgstr "تدفع سنوياً"
+
+msgid "billed monthly"
+msgstr "تدفع شهرياً"
+
+msgid "e.g. Acme Corp"
+msgstr "مثال: شركة النور"
+
+msgid "per month"
+msgstr "شهرياً"
+
+msgid "Instant Email Notifications"
+msgstr "إشعارات البريد الإلكتروني الفورية"
+
+msgid "WooCommerce Order History Sync"
+msgstr "مزامنة سجل طلبات ووكومرس"
+
+msgid "Inbound Email-to-Ticket Conversion"
+msgstr "تحويل رسائل البريد الإلكتروني إلى تذاكر تلقائياً"

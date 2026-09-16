@@ -1,0 +1,357 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SahlDesk 1.6.73\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-06 15:00+0000\n"
+"PO-Revision-Date: 2026-09-06 15:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Arabic\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: sahldesk\n"
+
+msgid "1-Click WooCommerce RMA Return Button"
+msgstr ""
+
+msgid "14-Day Money Back Guarantee"
+msgstr ""
+
+msgid "A confirmation email has been sent."
+msgstr ""
+
+msgid "AI-Powered Inbox & Smart Drafts"
+msgstr ""
+
+msgid "Active Plan"
+msgstr ""
+
+msgid "Admin Email"
+msgstr ""
+
+msgid "Admin Name"
+msgstr ""
+
+msgid "Advanced Analytics & Reports"
+msgstr ""
+
+msgid "Agent Roles & Permissions"
+msgstr ""
+
+msgid "Allow Guest Tickets"
+msgstr ""
+
+msgid "Already have an account? Enter API Key"
+msgstr ""
+
+msgid "An account with this email already exists."
+msgstr ""
+
+msgid "Automatically create default support pages (/submit-ticket and /support-portal)"
+msgstr ""
+
+msgid "Available Shortcodes"
+msgstr ""
+
+msgid "Billed Annually"
+msgstr ""
+
+msgid "Billed Monthly"
+msgstr ""
+
+msgid "Cancel anytime in 1-click"
+msgstr ""
+
+msgid "Canned Responses"
+msgstr ""
+
+msgid "Canned Responses & Quick Replies"
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose File"
+msgstr ""
+
+msgid "Community Support"
+msgstr ""
+
+msgid "Company Name"
+msgstr ""
+
+msgid "Company registered successfully!"
+msgstr ""
+
+msgid "Configure your SahlDesk API credentials and widget appearance. These settings control how SahlDesk interacts with your WordPress site."
+msgstr ""
+
+msgid "Connect API Key"
+msgstr ""
+
+msgid "Connection failed. Please check your API key."
+msgstr ""
+
+msgid "Create Account & Connect"
+msgstr ""
+
+msgid "Current Active Plan"
+msgstr ""
+
+msgid "Custom Ticket Sub-Statuses"
+msgstr ""
+
+msgid "Default Slug"
+msgstr ""
+
+msgid "Default support pages created successfully."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Email already exists."
+msgstr ""
+
+msgid "Embeddable Support Shortcodes"
+msgstr ""
+
+msgid "Embeds single ticket details (requires ?ticket_id=ID in the URL)."
+msgstr ""
+
+msgid "Embeds the customer support portal where users can view and reply to their tickets."
+msgstr ""
+
+msgid "Embeds the standalone customer login form."
+msgstr ""
+
+msgid "Embeds the standalone customer registration form."
+msgstr ""
+
+msgid "Embeds the ticket submission form where customers or guests can open a new ticket."
+msgstr ""
+
+msgid "Enable passwordless guest tickets via Magic Links."
+msgstr ""
+
+msgid "Everything in Free, plus:"
+msgstr ""
+
+msgid "Failed to connect to SahlDesk API."
+msgstr ""
+
+msgid "File must be under 5MB."
+msgstr ""
+
+msgid "Floating Support Widget"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "Free Plan"
+msgstr ""
+
+msgid "Frontend Pages & Shortcodes"
+msgstr ""
+
+msgid "General Settings"
+msgstr ""
+
+msgid "Generate / Restore Default Support Pages"
+msgstr ""
+
+msgid "Guest Tickets & Magic Links"
+msgstr ""
+
+msgid "Hide"
+msgstr ""
+
+msgid "How can we help?"
+msgstr ""
+
+msgid "Inbox"
+msgstr ""
+
+msgid "Invalid email handle provided."
+msgstr ""
+
+msgid "License / API Key"
+msgstr ""
+
+msgid "Missing required fields."
+msgstr ""
+
+msgid "Money Back Guarantee"
+msgstr ""
+
+msgid "Name (Optional)"
+msgstr ""
+
+msgid "No file chosen"
+msgstr ""
+
+msgid "No ticket specified."
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Phone Number"
+msgstr ""
+
+msgid "Please fill out this field."
+msgstr ""
+
+msgid "Please fill out your email and issue."
+msgstr ""
+
+msgid "Priority Email & Ticket Support"
+msgstr ""
+
+msgid "Pro Plan"
+msgstr ""
+
+msgid "Registration failed. Please try again."
+msgstr ""
+
+msgid "Reports"
+msgstr ""
+
+msgid "Return Item / Support"
+msgstr ""
+
+msgid "SahlDesk"
+msgstr ""
+
+msgid "SahlDesk Configuration"
+msgstr ""
+
+msgid "SahlDesk License Key"
+msgstr ""
+
+msgid "SahlDesk Setup"
+msgstr ""
+
+msgid "SahlDesk Setup Wizard"
+msgstr ""
+
+msgid "Save 20%"
+msgstr ""
+
+msgid "Save Configuration"
+msgstr ""
+
+msgid "Secure checkout powered by Freemius"
+msgstr ""
+
+msgid "Security check failed."
+msgstr ""
+
+msgid "Select the primary color for the floating support widget."
+msgstr ""
+
+msgid "Send Message"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Shortcode"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Show/Hide API Key"
+msgstr ""
+
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+msgid "Start 14-Day Free Trial"
+msgstr ""
+
+msgid "Sub-Statuses"
+msgstr ""
+
+msgid "Submit a Ticket"
+msgstr ""
+
+msgid "Supercharge your customer support with AI automation, agent roles, canned responses, advanced reporting, and custom statuses."
+msgstr ""
+
+msgid "Support"
+msgstr ""
+
+msgid "Support Email Handle"
+msgstr ""
+
+msgid "Support Portal"
+msgstr ""
+
+msgid "Support pages already exist."
+msgstr ""
+
+msgid "This email handle is already taken. Please choose another one."
+msgstr ""
+
+msgid "Ticket Categories"
+msgstr ""
+
+msgid "Ticket Created"
+msgstr ""
+
+msgid "Unlimited Tickets"
+msgstr ""
+
+msgid "Upgrade"
+msgstr ""
+
+msgid "Upgrade to Pro"
+msgstr ""
+
+msgid "Upgrade to SahlDesk Pro"
+msgstr ""
+
+msgid "User Roles"
+msgstr ""
+
+msgid "Widget Theme Color"
+msgstr ""
+
+msgid "You can embed SahlDesk forms and portals anywhere on your site using shortcodes, or automatically generate default pages."
+msgstr ""
+
+msgid "Your unique API key from the SahlDesk portal."
+msgstr ""
+
+msgid "billed annually"
+msgstr ""
+
+msgid "billed monthly"
+msgstr ""
+
+msgid "e.g. Acme Corp"
+msgstr ""
+
+msgid "per month"
+msgstr ""
+
+msgid "Instant Email Notifications"
+msgstr ""
+
+msgid "WooCommerce Order History Sync"
+msgstr ""
+
+msgid "Inbound Email-to-Ticket Conversion"
+msgstr ""
