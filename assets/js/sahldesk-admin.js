@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+function sahldeskInitAdmin() {
 
     // 1. Setup Wizard Fallback Form Toggle
     var showFallbackBtn = document.getElementById('sahldesk-show-fallback-form');
@@ -17,15 +17,16 @@ document.addEventListener('DOMContentLoaded', function() {
     // 2. Settings API Key Password Toggle
     var toggleApiBtn = document.getElementById('sahldesk-toggle-api-key');
     if (toggleApiBtn) {
-        toggleApiBtn.addEventListener('click', function() {
+        toggleApiBtn.addEventListener('click', function(e) {
+            e.preventDefault();
             var input = document.getElementById('sahldesk_tenant_api_key_input');
             if (input) {
                 if (input.type === 'password') {
                     input.type = 'text';
-                    this.innerText = typeof sahldeskAdminData !== 'undefined' ? sahldeskAdminData.i18n.hide : 'Hide';
+                    this.textContent = typeof sahldeskAdminData !== 'undefined' ? sahldeskAdminData.i18n.hide : 'Hide';
                 } else {
                     input.type = 'password';
-                    this.innerText = typeof sahldeskAdminData !== 'undefined' ? sahldeskAdminData.i18n.show : 'Show';
+                    this.textContent = typeof sahldeskAdminData !== 'undefined' ? sahldeskAdminData.i18n.show : 'Show';
                 }
             }
         });
@@ -92,5 +93,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     }
+}
 
-});
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', sahldeskInitAdmin);
+} else {
+    sahldeskInitAdmin();
+}

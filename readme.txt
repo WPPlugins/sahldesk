@@ -4,7 +4,7 @@ Donate link: https://sahldesk.com
 Tags: ticketing system, helpdesk, customer support, woocommerce, ai agent
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 1.6.98
+Stable tag: 1.7.21
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,11 +27,14 @@ Our WooCommerce integration syncs customer data, allowing your customer service 
 
 ### 🚀 SahlDesk Pro (Premium Features)
 Upgrade your customer service operations with SahlDesk Pro, designed for growing teams that need advanced organization, automation, and our AI support agent.
+* **Live E-Commerce CRM Intelligence:** Access a dedicated side-panel displaying customer lifetime value (LTV), total spend, average order value (AOV), VIP customer tags, product thumbnails, live shipping waybill tracking, and 1-click WhatsApp chat directly next to tickets.
 * **Advanced User Role Management:** Scale your team by assigning custom permissions for Agents, Managers, and Admins.
 * **Time-Saving Canned Responses:** Reduce response times by creating pre-written reply templates for common questions like shipping times and order returns.
 * **Custom Sub-Statuses:** Track your internal workflows precisely by creating custom ticket statuses beyond just "Open" and "Closed."
 * **Advanced Analytics Dashboard:** Gain insights into your team's performance, average resolution times, and ticket volumes.
 * **AI Support Agent:** Automate initial responses and triage incoming requests using AI integration.
+
+For complete documentation, guides, and live demo, visit [sahldesk.com](https://sahldesk.com).
 
 == External services ==
 This plugin relies on the following third-party services to function:
@@ -60,6 +63,13 @@ Yes, we use Freemius for secure license and subscription management.
 5. Native Bilingual and RTL (Arabic) support flawlessly localized for international stores.
 
 == Changelog ==
+
+= 1.7.21 =
+* Feature: Added secure REST API endpoint (`/wp-json/sahldesk/v1/customer-crm`) to sync live customer order history, LTV, and shipping tracking with the SahlDesk CRM Side-Panel.
+* Feature: Introduced Live E-Commerce CRM Intelligence in ticket view with customer LTV metrics and 1-click WhatsApp chat.
+* Fix: Improved guest ticket creation and unauthenticated company lookup handling.
+* Security: Hardened attachment validation and multi-tenant data isolation.
+* Enhancement: Added official documentation and live demo link to sahldesk.com.
 
 = 1.6.98 =
 * Core: Prefixed all public shortcodes with sahldesk_ to comply with WordPress.org guidelines.

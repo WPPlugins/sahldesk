@@ -4,7 +4,7 @@
  * Plugin Name: SahlDesk
  * Plugin URI: https://sahldesk.com/
  * Description: The complete ticketing system, help desk, AI inbox, and customer support solution.
- * Version: 1.6.98
+ * Version: 1.7.21
  * Author: SahlDesk
  * Text Domain: sahldesk
  * License: GPLv2 or later
@@ -88,10 +88,10 @@ if ( function_exists( 'sahldesk_fs' ) ) {
 // Constants
 // -----------------------------------------------------------------------------
 if ( !defined( 'SAHLDESK_PLUGIN_VERSION' ) ) {
-    define( 'SAHLDESK_PLUGIN_VERSION', '1.6.98' );
+    define( 'SAHLDESK_PLUGIN_VERSION', '1.7.21' );
 }
 if ( !defined( 'SAHLDESK_VERSION' ) ) {
-    define( 'SAHLDESK_VERSION', '1.6.98' );
+    define( 'SAHLDESK_VERSION', '1.7.21' );
 }
 if ( !defined( 'SAHLDESK_PLUGIN_DIR' ) ) {
     define( 'SAHLDESK_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -427,7 +427,7 @@ if ( !function_exists( 'sahldesk_handle_setup_wizard_post' ) ) {
 add_action( 'admin_enqueue_scripts', 'sahldesk_admin_enqueue_scripts' );
 if ( !function_exists( 'sahldesk_admin_enqueue_scripts' ) ) {
     function sahldesk_admin_enqueue_scripts(  $hook  ) {
-        if ( strpos( $hook, 'sahldesk_settings_page' ) === false && strpos( $hook, 'sahldesk_upgrade_page' ) === false ) {
+        if ( strpos( $hook, 'sahldesk_settings_page' ) === false && strpos( $hook, 'sahldesk_settings_subpage' ) === false && strpos( $hook, 'sahldesk_upgrade_page' ) === false ) {
             return;
         }
         wp_enqueue_script(
@@ -1546,3 +1546,131 @@ if ( !function_exists( 'sahldesk_pro_woo_admin_order_button' ) ) {
 
 }
 /* @fs_end_premium_only */
+// -----------------------------------------------------------------------------
+// CRM REST API ENDPOINT
+// -----------------------------------------------------------------------------
+add_action( 'rest_api_init', 'sahldesk_register_crm_endpoint' );
+function sahldesk_register_crm_endpoint() {
+    register_rest_route( 'sahldesk/v1', '/customer-crm', array(
+        'methods'             => 'GET',
+        'callback'            => 'sahldesk_get_customer_crm_context',
+        'permission_callback' => 'sahldesk_crm_permission_check',
+    ) );
+}
+
+function sahldesk_crm_permission_check(  WP_REST_Request $request  ) {
+    $api_key = get_option( 'sahldesk_tenant_api_key', '' );
+    $header_key = $request->get_header( 'X-SahlDesk-Key' );
+    if ( empty( $api_key ) || $api_key !== $header_key ) {
+        return new WP_Error('unauthorized', 'Invalid or missing API key', array(
+            'status' => 401,
+        ));
+    }
+    return true;
+}
+
+function sahldesk_get_customer_crm_context(  WP_REST_Request $request  ) {
+    $email = sanitize_email( $request->get_param( 'email' ) );
+    $order_id = intval( $request->get_param( 'order_id' ) );
+    if ( empty( $email ) ) {
+        return new WP_Error('invalid_request', 'Email is required', array(
+            'status' => 400,
+        ));
+    }
+    $context = array(
+        'Customer'    => array(),
+        'ActiveOrder' => null,
+        'PastOrders'  => array(),
+        'StoreUrl'    => get_site_url(),
+    );
+    if ( !class_exists( 'WooCommerce' ) ) {
+        return rest_ensure_response( $context );
+    }
+    $user = get_user_by( 'email', $email );
+    $context['Customer']['Email'] = $email;
+    $context['Customer']['Name'] = ( $user ? $user->display_name : '' );
+    $context['Customer']['Phone'] = '';
+    // Always fetch by email to include guest checkouts and unlinked orders
+    $orders = wc_get_orders( array(
+        'billing_email' => $email,
+        'limit'         => -1,
+    ) );
+    $total_spent = 0;
+    $order_count = count( $orders );
+    foreach ( $orders as $o ) {
+        $total_spent += $o->get_total();
+        if ( empty( $context['Customer']['Phone'] ) && $o->get_billing_phone() ) {
+            $context['Customer']['Phone'] = $o->get_billing_phone();
+        }
+        if ( empty( $context['Customer']['Name'] ) && $o->get_formatted_billing_full_name() ) {
+            $context['Customer']['Name'] = $o->get_formatted_billing_full_name();
+        }
+    }
+    $context['Customer']['TotalSpend'] = $total_spent;
+    $context['Customer']['OrdersCount'] = $order_count;
+    $context['Customer']['Aov'] = ( $order_count > 0 ? round( $total_spent / $order_count, 2 ) : 0 );
+    // Fetch specific or latest order
+    $active_order = null;
+    if ( $order_id ) {
+        $active_order = wc_get_order( $order_id );
+    } else {
+        $latest_orders = wc_get_orders( array(
+            'billing_email' => $email,
+            'limit'         => 1,
+            'orderby'       => 'date',
+            'order'         => 'DESC',
+        ) );
+        if ( !empty( $latest_orders ) ) {
+            $active_order = $latest_orders[0];
+        }
+    }
+    if ( $active_order ) {
+        $items = array();
+        foreach ( $active_order->get_items() as $item_id => $item ) {
+            $product = $item->get_product();
+            $image_id = ( $product ? $product->get_image_id() : 0 );
+            $image_url = ( $image_id ? wp_get_attachment_image_url( $image_id, 'thumbnail' ) : '' );
+            $items[] = array(
+                'Name'         => $item->get_name(),
+                'Quantity'     => $item->get_quantity(),
+                'Price'        => (float) $active_order->get_item_total( $item, true, true ),
+                'ThumbnailUrl' => $image_url,
+                'Variation'    => ( $product && $product->is_type( 'variation' ) ? wc_get_formatted_variation( $product, true ) : '' ),
+            );
+        }
+        $context['ActiveOrder'] = array(
+            'OrderId'     => (string) $active_order->get_id(),
+            'OrderNumber' => $active_order->get_order_number(),
+            'Status'      => $active_order->get_status(),
+            'TotalAmount' => (float) $active_order->get_total(),
+            'Currency'    => $active_order->get_currency(),
+            'CreatedAt'   => ( $active_order->get_date_created() ? $active_order->get_date_created()->date( 'Y-m-d\\TH:i:s' ) : '' ),
+            'Items'       => $items,
+            'Shipping'    => array(
+                'RecipientName' => ( $active_order->get_formatted_shipping_full_name() ?: $active_order->get_formatted_billing_full_name() ),
+                'Address'       => ( $active_order->get_shipping_address_1() ?: $active_order->get_billing_address_1() ),
+                'City'          => ( $active_order->get_shipping_city() ?: $active_order->get_billing_city() ),
+                'CarrierName'   => ( $active_order->get_meta( '_shipping_carrier' ) ?: '' ),
+                'WaybillNumber' => ( (( $active_order->get_meta( '_tracking_number' ) ?: $active_order->get_meta( '_bosta_tracking_number' ) )) ?: '' ),
+                'TrackingUrl'   => '',
+            ),
+        );
+    }
+    // Fetch past orders (up to 5)
+    $past_orders = wc_get_orders( array(
+        'billing_email' => $email,
+        'limit'         => 5,
+        'orderby'       => 'date',
+        'order'         => 'DESC',
+    ) );
+    foreach ( $past_orders as $po ) {
+        $context['PastOrders'][] = array(
+            'OrderNumber' => $po->get_order_number(),
+            'Date'        => ( $po->get_date_created() ? $po->get_date_created()->date( 'Y-m-d\\TH:i:s' ) : '' ),
+            'Status'      => $po->get_status(),
+            'Total'       => (float) $po->get_total(),
+            'ItemsCount'  => $po->get_item_count(),
+        );
+    }
+    return rest_ensure_response( $context );
+}
