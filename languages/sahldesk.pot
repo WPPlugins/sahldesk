@@ -125,6 +125,9 @@ msgstr ""
 msgid "Embeds single ticket details (requires ?ticket_id=ID in the URL)."
 msgstr ""
 
+msgid "Embeds a single ticket view. Automatically handles routing based on URL parameters."
+msgstr ""
+
 msgid "Embeds the customer support portal where users can view and reply to their tickets."
 msgstr ""
 
@@ -354,4 +357,10 @@ msgid "WooCommerce Order History Sync"
 msgstr ""
 
 msgid "Inbound Email-to-Ticket Conversion"
+msgstr ""
+
+msgid "Store Settings ⚙️"
+msgstr ""
+
+msgid "Store Settings"
 msgstr ""

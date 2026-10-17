@@ -93,6 +93,17 @@ function sahldeskInitAdmin() {
             }
         }
     }
+
+    // 4. BYO WABA Expandable Fields Toggle
+    var byoCheckbox = document.getElementById('sahldesk_enable_byo_waba');
+    if (byoCheckbox) {
+        byoCheckbox.addEventListener('change', function() {
+            var fields = document.querySelectorAll('.sahldesk-byo-waba-field');
+            for (var i = 0; i < fields.length; i++) {
+                fields[i].style.display = this.checked ? '' : 'none';
+            }
+        });
+    }
 }
 
 if (document.readyState === 'loading') {

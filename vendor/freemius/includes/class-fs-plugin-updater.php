@@ -713,8 +713,8 @@
 
             if ( ! empty( $icon ) ) {
                 $update->icons = array(
-                    '1x'      => $icon,
-                    '2x'      => $icon,
+//                    '1x'      => $icon,
+//                    '2x'      => $icon,
                     'default' => $icon,
                 );
             }

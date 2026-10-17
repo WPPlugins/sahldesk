@@ -1,10 +1,10 @@
 === SahlDesk ===
 Contributors: asheikh0
 Donate link: https://sahldesk.com
-Tags: ticketing system, helpdesk, customer support, woocommerce, ai agent
+Tags: woocommerce, helpdesk, whatsapp, customer support, ai agent
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 1.7.21
+Stable tag: 2.0.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,21 +18,23 @@ SahlDesk is a WooCommerce helpdesk and ticketing system built directly into your
 Our WooCommerce integration syncs customer data, allowing your customer service team to provide responses without leaving WordPress. SahlDesk features native Bilingual/RTL support out of the box, ensuring your interface and customer-facing widgets display correctly in both Arabic and English. Transform your store's support experience and save administrative work with a functional helpdesk.
 
 ### Key Free Features
-* **Unified Support Inbox:** Centralize customer inquiries into a single ticketing dashboard.
-* **Smart Ticket Categories:** Organize your workflow with customizable Ticket Categories, ensuring inquiries are routed correctly.
-* **WooCommerce Customer Sync:** View customer order details and history directly alongside their support tickets.
-* **Native Bilingual & RTL Support:** Localized for Arabic and English, providing a native experience for both your agents and customers.
-* **Frictionless Setup Wizard:** Get your helpdesk running with our onboarding process.
-* **Interactive Floating Widget:** Embed a support portal on your storefront for customers to submit tickets.
+* **Unified Omnichannel Inbox:** Centralize customer tickets, emails, and WhatsApp inquiries into one dashboard.
+* **Automated WhatsApp COD Order Confirmation:** Automatically place Cash-on-Delivery orders on hold and dispatch interactive WhatsApp confirmation buttons to verify orders and reduce courier return rates (includes 10 free trial WhatsApp messages).
+* **Automated Out-for-Delivery WhatsApp Alerts:** Notify customers on WhatsApp when their order is out for delivery with the exact cash amount to prepare.
+* **Free Email Abandoned Cart Recovery:** Capture checkout intent and automatically send cart recovery emails with 1-click cart restore links at zero cost.
+* **1-Click Order via WhatsApp:** Add a customizable direct WhatsApp order button on WooCommerce product pages.
+* **Bilingual 1-Click AI Reply Copilot:** Generate context-aware support replies in Arabic and English using live WooCommerce order data (includes 20 free trial AI drafts).
+* **WooCommerce Customer Sync & Floating Support Widget:** View customer order history alongside tickets and embed a modern support launcher on your storefront.
+* **Native Bilingual & RTL Support:** Built from the ground up for Arabic (RTL) and English stores.
 
-### 🚀 SahlDesk Pro (Premium Features)
-Upgrade your customer service operations with SahlDesk Pro, designed for growing teams that need advanced organization, automation, and our AI support agent.
-* **Live E-Commerce CRM Intelligence:** Access a dedicated side-panel displaying customer lifetime value (LTV), total spend, average order value (AOV), VIP customer tags, product thumbnails, live shipping waybill tracking, and 1-click WhatsApp chat directly next to tickets.
-* **Advanced User Role Management:** Scale your team by assigning custom permissions for Agents, Managers, and Admins.
-* **Time-Saving Canned Responses:** Reduce response times by creating pre-written reply templates for common questions like shipping times and order returns.
-* **Custom Sub-Statuses:** Track your internal workflows precisely by creating custom ticket statuses beyond just "Open" and "Closed."
-* **Advanced Analytics Dashboard:** Gain insights into your team's performance, average resolution times, and ticket volumes.
-* **AI Support Agent:** Automate initial responses and triage incoming requests using AI integration.
+### SahlDesk Pro (Premium Features)
+Upgrade your customer service operations with SahlDesk Pro, designed for growing teams that need advanced organization, automation, and high-volume WhatsApp workflows.
+* **WhatsApp Abandoned Cart Recovery:** Recover high-value lost sales via automated WhatsApp templates with dynamic 1-click checkout restore links and discount coupons.
+* **1-Click WooCommerce RMA & Order Returns:** Allow customers to submit return and exchange requests directly from their WooCommerce order pages.
+* **Custom WhatsApp Business Account (BYO WABA):** Connect your own Meta WhatsApp Business API credentials and dedicated store phone number with built-in template setup guides.
+* **Live E-Commerce CRM Intelligence:** Access a dedicated side-panel displaying customer lifetime value (LTV), total spend, average order value (AOV), VIP tags, and product thumbnails next to tickets.
+* **Multi-Agent Roles, Canned Responses, Custom Sub-Statuses & Advanced Analytics:** Scale your support team with granular permissions, pre-written templates, and resolution metrics.
+* **High-Volume Monthly Quotas & On-Demand Booster Packs:** Includes 250 WhatsApp messages and 1,000 AI Copilot drafts per month, with instant in-app top-up boosters.
 
 For complete documentation, guides, and live demo, visit [sahldesk.com](https://sahldesk.com).
 
@@ -56,13 +58,33 @@ Yes, we use Freemius for secure license and subscription management.
 
 == Screenshots ==
 
-1. The main SahlDesk unified support inbox and centralized ticketing dashboard.
-2. The beautiful, interactive floating support widget from the customer's perspective.
-3. Seamless WooCommerce order sync displaying real-time customer data alongside their ticket.
-4. SahlDesk Pro: Time-saving Canned Responses and advanced Custom Sub-Statuses.
-5. Native Bilingual and RTL (Arabic) support flawlessly localized for international stores.
+1. Live WooCommerce CRM & 1-Click AI Reply Copilot
+2. Automated WhatsApp COD Order Confirmation & Delivery Alerts
+3. WhatsApp & Free Email Abandoned Cart Recovery
+4. Unified Omnichannel Support Inbox
+5. Interactive Storefront Support Widget
 
 == Changelog ==
+
+= 2.0.0 =
+* Launch: SahlDesk Phase 2.0 major release introducing comprehensive WhatsApp e-commerce automation and omnichannel helpdesk.
+* Feature: Automated WhatsApp Cash-on-Delivery (COD) Order Confirmation with interactive buttons to verify orders and reduce courier return rates (includes 10 free trial WhatsApp messages).
+* Feature: Automated WhatsApp Out-for-Delivery Alerts notifying shoppers with the exact cash amount to prepare.
+* Feature: Free Email Abandoned Cart Recovery capturing intent with 1-click checkout restore links at zero cost.
+* Feature: Pro WhatsApp Abandoned Cart Recovery with automated templates, restore links, and coupon codes.
+* Feature: 1-Click Direct Order via WhatsApp on WooCommerce product pages for both simple and variable products.
+* Feature: Bilingual 1-Click AI Reply Copilot generating context-aware support replies in Arabic and English using live WooCommerce data.
+* Feature: 1-Click WooCommerce RMA & Order Returns for seamless customer exchange and return requests.
+* Feature: Custom WhatsApp Business Account (BYO WABA) mode allowing merchants to connect their own Meta credentials.
+* Feature: Live E-Commerce CRM Intelligence side-panel with customer LTV, AOV, order history, and shipment tracking.
+* Core: Patched and verified Freemius SDK v2.13.5 integration with dual-build preprocessor support.
+* Security: Multi-tenant IDOR guardrails, Turnstile rate limiting, and magic-byte attachment verification.
+
+= 1.8.0 =
+* Feature: Live Quota Balance Monitoring (WhatsApp Messages & AI Copilot Drafts) in WP-Admin with instant refresh.
+* Feature: BYO WABA (Merchant Custom WhatsApp Credentials) support for Pro members.
+* Enhancement: Synced Freemius pricing comparison table with live quota governance allowances.
+* Security: Multi-tenant quota enforcement, rate limiting, and API key verification.
 
 = 1.7.21 =
 * Feature: Added secure REST API endpoint (`/wp-json/sahldesk/v1/customer-crm`) to sync live customer order history, LTV, and shipping tracking with the SahlDesk CRM Side-Panel.

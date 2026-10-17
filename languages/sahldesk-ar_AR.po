@@ -126,6 +126,9 @@ msgstr "أكواد الدعم القصيرة القابلة للتضمين"
 msgid "Embeds single ticket details (requires ?ticket_id=ID in the URL)."
 msgstr "تضمين تفاصيل تذكرة محددة (يتطلب ?ticket_id=ID في الرابط)."
 
+msgid "Embeds a single ticket view. Automatically handles routing based on URL parameters."
+msgstr "تضمين عرض تذكرة مفردة، ويتولى التوجيه تلقائياً بناءً على معلمات الرابط."
+
 msgid "Embeds the customer support portal where users can view and reply to their tickets."
 msgstr "تضمين بوابة دعم العملاء حيث يمكن للمستخدمين استعراض تذاكرهم والرد عليها."
 
@@ -356,3 +359,9 @@ msgstr "مزامنة سجل طلبات ووكومرس"
 
 msgid "Inbound Email-to-Ticket Conversion"
 msgstr "تحويل رسائل البريد الإلكتروني إلى تذاكر تلقائياً"
+
+msgid "Store Settings ⚙️"
+msgstr "إعدادات المتجر ⚙️"
+
+msgid "Store Settings"
+msgstr "إعدادات المتجر"
