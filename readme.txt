@@ -4,7 +4,7 @@ Donate link: https://sahldesk.com
 Tags: woocommerce, helpdesk, whatsapp, customer support, ai agent
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -65,6 +65,9 @@ Yes, we use Freemius for secure license and subscription management.
 5. Interactive Storefront Support Widget
 
 == Changelog ==
+
+= 2.0.2 =
+* Fix: Resolved WPCS translators comment on wc-out-for-delivery, refined in-dashboard upgrade view, and synchronized version metadata.
 
 = 2.0.1 =
 * Fix: Completed full Arabic translation dictionary for the in-dashboard Upgrade screen and calibrated monthly Pro quota display.

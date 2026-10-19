@@ -3,7 +3,7 @@
  * Plugin Name: SahlDesk
  * Plugin URI: https://wordpress.org/plugins/sahldesk/
  * Description: The complete ticketing system, help desk, AI inbox, and customer support solution.
- * Version: 2.0.1
+ * Version: 2.0.2
  * Author: SahlDesk
  * Author URI: https://sahldesk.com
  * Text Domain: sahldesk
@@ -97,10 +97,10 @@ if ( function_exists( 'sahldesk_fs' ) ) {
 // Constants
 // -----------------------------------------------------------------------------
 if ( ! defined( 'SAHLDESK_PLUGIN_VERSION' ) ) {
-    define( 'SAHLDESK_PLUGIN_VERSION', '2.0.1' );
+    define( 'SAHLDESK_PLUGIN_VERSION', '2.0.2' );
 }
 if ( ! defined( 'SAHLDESK_VERSION' ) ) {
-    define( 'SAHLDESK_VERSION', '2.0.1' );
+    define( 'SAHLDESK_VERSION', '2.0.2' );
 }
 if ( ! defined( 'SAHLDESK_PLUGIN_DIR' ) ) {
     define( 'SAHLDESK_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
