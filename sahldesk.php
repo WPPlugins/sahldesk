@@ -4,7 +4,7 @@
  * Plugin Name: SahlDesk
  * Plugin URI: https://wordpress.org/plugins/sahldesk/
  * Description: The complete ticketing system, help desk, AI inbox, and customer support solution.
- * Version: 2.0.4
+ * Version: 2.0.5
  * Author: SahlDesk
  * Author URI: https://sahldesk.com
  * Text Domain: sahldesk
@@ -25,6 +25,15 @@ if ( function_exists( 'sahldesk_fs' ) ) {
     sahldesk_fs()->set_basename( false, __FILE__ );
     return;
 } else {
+    // If Pro is booting and Free sibling is active in WordPress, deactivate Free cleanly
+    if ( function_exists( 'is_plugin_active' ) || file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+        if ( !function_exists( 'is_plugin_active' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        if ( plugin_basename( __FILE__ ) !== 'sahldesk/sahldesk.php' && is_plugin_active( 'sahldesk/sahldesk.php' ) ) {
+            deactivate_plugins( 'sahldesk/sahldesk.php', true );
+        }
+    }
     // DO NOT REMOVE THIS IF, IT IS ESSENTIAL FOR THE DUAL-CODE LOAD HANDLING.
     if ( !function_exists( 'sahldesk_fs' ) ) {
         function sahldesk_fs() {
@@ -96,10 +105,10 @@ if ( function_exists( 'sahldesk_fs' ) ) {
 // Constants
 // -----------------------------------------------------------------------------
 if ( !defined( 'SAHLDESK_PLUGIN_VERSION' ) ) {
-    define( 'SAHLDESK_PLUGIN_VERSION', '2.0.4' );
+    define( 'SAHLDESK_PLUGIN_VERSION', '2.0.5' );
 }
 if ( !defined( 'SAHLDESK_VERSION' ) ) {
-    define( 'SAHLDESK_VERSION', '2.0.4' );
+    define( 'SAHLDESK_VERSION', '2.0.5' );
 }
 if ( !defined( 'SAHLDESK_PLUGIN_DIR' ) ) {
     define( 'SAHLDESK_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -416,6 +425,13 @@ if ( !function_exists( 'sahldesk_activate' ) ) {
         add_role( 'sahldesk_agent', 'SahlDesk Agent', array(
             'read' => true,
         ) );
+        if ( !function_exists( 'is_plugin_active' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        // Deactivate free sibling if active
+        if ( is_plugin_active( 'sahldesk/sahldesk.php' ) && plugin_basename( __FILE__ ) !== 'sahldesk/sahldesk.php' ) {
+            deactivate_plugins( 'sahldesk/sahldesk.php', true );
+        }
     }
 
 }
@@ -1601,6 +1617,11 @@ if ( !function_exists( 'sahldesk_register_settings' ) ) {
             'sanitize_callback' => 'sanitize_text_field',
             'default'           => '',
         ) );
+        register_setting( 'sahldesk_settings', 'sahldesk_enable_whatsapp_order', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => '0',
+        ) );
     }
 
     add_action( 'admin_init', 'sahldesk_register_settings' );
@@ -1706,7 +1727,7 @@ if ( !function_exists( 'sahldesk_render_settings_page' ) ) {
         $color = ( !empty( $cloud_config['widgetColor'] ) ? $cloud_config['widgetColor'] : get_option( 'sahldesk_widget_color', '#5b21b6' ) );
         $enable_widget = get_option( 'sahldesk_enable_floating_widget', '1' );
         $enable_whatsapp_cod = get_option( 'sahldesk_enable_whatsapp_cod', '1' );
-        $enable_wa_order = get_option( 'sahldesk_enable_whatsapp_order', '1' );
+        $enable_wa_order = get_option( 'sahldesk_enable_whatsapp_order', '0' );
         $wa_number = (string) get_option( 'sahldesk_whatsapp_number', '' );
         if ( in_array( $wa_number, array('201012345678', '201234567890'), true ) ) {
             $wa_number = '';
@@ -2178,182 +2199,188 @@ if ( !function_exists( 'sahldesk_load_scripts' ) ) {
 // CRM REST API ENDPOINT
 // -----------------------------------------------------------------------------
 add_action( 'rest_api_init', 'sahldesk_register_crm_endpoint' );
-function sahldesk_register_crm_endpoint() {
-    register_rest_route( 'sahldesk/v1', '/customer-crm', array(
-        'methods'             => 'GET',
-        'callback'            => 'sahldesk_get_customer_crm_context',
-        'permission_callback' => 'sahldesk_crm_permission_check',
-    ) );
-}
-
-function sahldesk_crm_permission_check(  WP_REST_Request $request  ) {
-    $api_key = get_option( 'sahldesk_tenant_api_key', '' );
-    $header_key = $request->get_header( 'X-SahlDesk-Key' );
-    if ( empty( $api_key ) || $api_key !== $header_key ) {
-        return new WP_Error('unauthorized', 'Invalid or missing API key', array(
-            'status' => 401,
-        ));
-    }
-    return true;
-}
-
-function sahldesk_get_customer_crm_context(  WP_REST_Request $request  ) {
-    $email = sanitize_email( $request->get_param( 'email' ) );
-    $phone = sanitize_text_field( $request->get_param( 'phone' ) );
-    $order_id = intval( $request->get_param( 'order_id' ) );
-    // If email is dummy shadow WhatsApp email, disregard it so we match by customer phone
-    if ( !empty( $email ) && strpos( $email, '@whatsapp.sahldesk.com' ) !== false ) {
-        $email = '';
-    }
-    if ( empty( $email ) && empty( $phone ) ) {
-        return new WP_Error('invalid_request', 'Email or phone number is required', array(
-            'status' => 400,
-        ));
-    }
-    $context = array(
-        'Customer'    => array(),
-        'ActiveOrder' => null,
-        'PastOrders'  => array(),
-        'StoreUrl'    => get_site_url(),
-    );
-    if ( !class_exists( 'WooCommerce' ) ) {
-        return rest_ensure_response( $context );
-    }
-    $user = ( !empty( $email ) ? get_user_by( 'email', $email ) : null );
-    $context['Customer']['Email'] = $email;
-    $context['Customer']['Name'] = ( $user ? $user->display_name : '' );
-    $context['Customer']['Phone'] = $phone;
-    // Fetch orders: by email AND/OR by phone
-    $orders_map = array();
-    if ( !empty( $email ) ) {
-        $email_orders = wc_get_orders( array(
-            'billing_email' => $email,
-            'limit'         => -1,
+if ( !function_exists( 'sahldesk_register_crm_endpoint' ) ) {
+    function sahldesk_register_crm_endpoint() {
+        register_rest_route( 'sahldesk/v1', '/customer-crm', array(
+            'methods'             => 'GET',
+            'callback'            => 'sahldesk_get_customer_crm_context',
+            'permission_callback' => 'sahldesk_crm_permission_check',
         ) );
-        if ( !empty( $email_orders ) ) {
-            foreach ( $email_orders as $eo ) {
-                $orders_map[$eo->get_id()] = $eo;
-            }
-        }
     }
-    if ( !empty( $phone ) ) {
-        $clean_phone = preg_replace( '/\\D/', '', $phone );
-        $phone_variants = array($phone, $clean_phone);
-        if ( preg_match( '/^20(1\\d{9})$/', $clean_phone, $m ) ) {
-            $phone_variants[] = '0' . $m[1];
-            $phone_variants[] = '+20' . $m[1];
-        } elseif ( preg_match( '/^0(1\\d{9})$/', $clean_phone, $m ) ) {
-            $phone_variants[] = '20' . $m[1];
-            $phone_variants[] = '+20' . $m[1];
+
+}
+if ( !function_exists( 'sahldesk_crm_permission_check' ) ) {
+    function sahldesk_crm_permission_check(  WP_REST_Request $request  ) {
+        $api_key = get_option( 'sahldesk_tenant_api_key', '' );
+        $header_key = $request->get_header( 'X-SahlDesk-Key' );
+        if ( empty( $api_key ) || $api_key !== $header_key ) {
+            return new WP_Error('unauthorized', 'Invalid or missing API key', array(
+                'status' => 401,
+            ));
         }
-        foreach ( array_unique( $phone_variants ) as $pv ) {
-            if ( empty( $pv ) ) {
-                continue;
-            }
-            $phone_orders = wc_get_orders( array(
-                'billing_phone' => $pv,
+        return true;
+    }
+
+}
+if ( !function_exists( 'sahldesk_get_customer_crm_context' ) ) {
+    function sahldesk_get_customer_crm_context(  WP_REST_Request $request  ) {
+        $email = sanitize_email( $request->get_param( 'email' ) );
+        $phone = sanitize_text_field( $request->get_param( 'phone' ) );
+        $order_id = intval( $request->get_param( 'order_id' ) );
+        // If email is dummy shadow WhatsApp email, disregard it so we match by customer phone
+        if ( !empty( $email ) && strpos( $email, '@whatsapp.sahldesk.com' ) !== false ) {
+            $email = '';
+        }
+        if ( empty( $email ) && empty( $phone ) ) {
+            return new WP_Error('invalid_request', 'Email or phone number is required', array(
+                'status' => 400,
+            ));
+        }
+        $context = array(
+            'Customer'    => array(),
+            'ActiveOrder' => null,
+            'PastOrders'  => array(),
+            'StoreUrl'    => get_site_url(),
+        );
+        if ( !class_exists( 'WooCommerce' ) ) {
+            return rest_ensure_response( $context );
+        }
+        $user = ( !empty( $email ) ? get_user_by( 'email', $email ) : null );
+        $context['Customer']['Email'] = $email;
+        $context['Customer']['Name'] = ( $user ? $user->display_name : '' );
+        $context['Customer']['Phone'] = $phone;
+        // Fetch orders: by email AND/OR by phone
+        $orders_map = array();
+        if ( !empty( $email ) ) {
+            $email_orders = wc_get_orders( array(
+                'billing_email' => $email,
                 'limit'         => -1,
             ) );
-            if ( !empty( $phone_orders ) ) {
-                foreach ( $phone_orders as $po ) {
-                    $orders_map[$po->get_id()] = $po;
+            if ( !empty( $email_orders ) ) {
+                foreach ( $email_orders as $eo ) {
+                    $orders_map[$eo->get_id()] = $eo;
                 }
             }
         }
-    }
-    $orders = array_values( $orders_map );
-    // Sort orders by date DESC
-    usort( $orders, function ( $a, $b ) {
-        $date_a = ( $a->get_date_created() ? $a->get_date_created()->getTimestamp() : 0 );
-        $date_b = ( $b->get_date_created() ? $b->get_date_created()->getTimestamp() : 0 );
-        return $date_b <=> $date_a;
-    } );
-    // If email was empty/shadow, populate real email from found orders
-    if ( empty( $context['Customer']['Email'] ) && !empty( $orders ) ) {
+        if ( !empty( $phone ) ) {
+            $clean_phone = preg_replace( '/\\D/', '', $phone );
+            $phone_variants = array($phone, $clean_phone);
+            if ( preg_match( '/^20(1\\d{9})$/', $clean_phone, $m ) ) {
+                $phone_variants[] = '0' . $m[1];
+                $phone_variants[] = '+20' . $m[1];
+            } elseif ( preg_match( '/^0(1\\d{9})$/', $clean_phone, $m ) ) {
+                $phone_variants[] = '20' . $m[1];
+                $phone_variants[] = '+20' . $m[1];
+            }
+            foreach ( array_unique( $phone_variants ) as $pv ) {
+                if ( empty( $pv ) ) {
+                    continue;
+                }
+                $phone_orders = wc_get_orders( array(
+                    'billing_phone' => $pv,
+                    'limit'         => -1,
+                ) );
+                if ( !empty( $phone_orders ) ) {
+                    foreach ( $phone_orders as $po ) {
+                        $orders_map[$po->get_id()] = $po;
+                    }
+                }
+            }
+        }
+        $orders = array_values( $orders_map );
+        // Sort orders by date DESC
+        usort( $orders, function ( $a, $b ) {
+            $date_a = ( $a->get_date_created() ? $a->get_date_created()->getTimestamp() : 0 );
+            $date_b = ( $b->get_date_created() ? $b->get_date_created()->getTimestamp() : 0 );
+            return $date_b <=> $date_a;
+        } );
+        // If email was empty/shadow, populate real email from found orders
+        if ( empty( $context['Customer']['Email'] ) && !empty( $orders ) ) {
+            foreach ( $orders as $o ) {
+                if ( $o->get_billing_email() ) {
+                    $context['Customer']['Email'] = $o->get_billing_email();
+                    break;
+                }
+            }
+        }
+        $total_spent = 0;
+        $order_count = count( $orders );
         foreach ( $orders as $o ) {
-            if ( $o->get_billing_email() ) {
-                $context['Customer']['Email'] = $o->get_billing_email();
-                break;
+            $total_spent += (float) $o->get_total();
+            if ( empty( $context['Customer']['Phone'] ) && $o->get_billing_phone() ) {
+                $context['Customer']['Phone'] = $o->get_billing_phone();
+            }
+            if ( empty( $context['Customer']['Name'] ) && $o->get_formatted_billing_full_name() ) {
+                $context['Customer']['Name'] = $o->get_formatted_billing_full_name();
             }
         }
-    }
-    $total_spent = 0;
-    $order_count = count( $orders );
-    foreach ( $orders as $o ) {
-        $total_spent += (float) $o->get_total();
-        if ( empty( $context['Customer']['Phone'] ) && $o->get_billing_phone() ) {
-            $context['Customer']['Phone'] = $o->get_billing_phone();
-        }
-        if ( empty( $context['Customer']['Name'] ) && $o->get_formatted_billing_full_name() ) {
-            $context['Customer']['Name'] = $o->get_formatted_billing_full_name();
-        }
-    }
-    $context['Customer']['TotalSpend'] = $total_spent;
-    $context['Customer']['OrdersCount'] = $order_count;
-    $context['Customer']['Aov'] = ( $order_count > 0 ? round( $total_spent / $order_count, 2 ) : 0 );
-    // Fetch specific or latest order
-    $active_order = null;
-    $norm_phone = preg_replace( '/\\D/', '', $phone );
-    if ( $order_id ) {
-        $candidate_order = wc_get_order( $order_id );
-        if ( $candidate_order ) {
-            $order_email = strtolower( trim( $candidate_order->get_billing_email() ) );
-            $order_phone = preg_replace( '/\\D/', '', $candidate_order->get_billing_phone() );
-            $request_email = strtolower( trim( $email ) );
-            $email_match = !empty( $request_email ) && $order_email === $request_email;
-            $phone_match = !empty( $norm_phone ) && $order_phone === $norm_phone;
-            if ( $email_match || $phone_match ) {
-                $active_order = $candidate_order;
+        $context['Customer']['TotalSpend'] = $total_spent;
+        $context['Customer']['OrdersCount'] = $order_count;
+        $context['Customer']['Aov'] = ( $order_count > 0 ? round( $total_spent / $order_count, 2 ) : 0 );
+        // Fetch specific or latest order
+        $active_order = null;
+        $norm_phone = preg_replace( '/\\D/', '', $phone );
+        if ( $order_id ) {
+            $candidate_order = wc_get_order( $order_id );
+            if ( $candidate_order ) {
+                $order_email = strtolower( trim( $candidate_order->get_billing_email() ) );
+                $order_phone = preg_replace( '/\\D/', '', $candidate_order->get_billing_phone() );
+                $request_email = strtolower( trim( $email ) );
+                $email_match = !empty( $request_email ) && $order_email === $request_email;
+                $phone_match = !empty( $norm_phone ) && $order_phone === $norm_phone;
+                if ( $email_match || $phone_match ) {
+                    $active_order = $candidate_order;
+                }
             }
+        } elseif ( !empty( $orders ) ) {
+            $active_order = $orders[0];
         }
-    } elseif ( !empty( $orders ) ) {
-        $active_order = $orders[0];
-    }
-    if ( $active_order ) {
-        $items = array();
-        foreach ( $active_order->get_items() as $item_id => $item ) {
-            $product = $item->get_product();
-            $image_id = ( $product ? $product->get_image_id() : 0 );
-            $image_url = ( $image_id ? wp_get_attachment_image_url( $image_id, 'thumbnail' ) : '' );
-            $items[] = array(
-                'Name'         => $item->get_name(),
-                'Quantity'     => $item->get_quantity(),
-                'Price'        => (float) $active_order->get_item_total( $item, true, true ),
-                'ThumbnailUrl' => $image_url,
-                'Variation'    => ( $product && $product->is_type( 'variation' ) ? wc_get_formatted_variation( $product, true ) : '' ),
+        if ( $active_order ) {
+            $items = array();
+            foreach ( $active_order->get_items() as $item_id => $item ) {
+                $product = $item->get_product();
+                $image_id = ( $product ? $product->get_image_id() : 0 );
+                $image_url = ( $image_id ? wp_get_attachment_image_url( $image_id, 'thumbnail' ) : '' );
+                $items[] = array(
+                    'Name'         => $item->get_name(),
+                    'Quantity'     => $item->get_quantity(),
+                    'Price'        => (float) $active_order->get_item_total( $item, true, true ),
+                    'ThumbnailUrl' => $image_url,
+                    'Variation'    => ( $product && $product->is_type( 'variation' ) ? wc_get_formatted_variation( $product, true ) : '' ),
+                );
+            }
+            $context['ActiveOrder'] = array(
+                'OrderId'     => (string) $active_order->get_id(),
+                'OrderNumber' => $active_order->get_order_number(),
+                'Status'      => $active_order->get_status(),
+                'TotalAmount' => (float) $active_order->get_total(),
+                'Currency'    => $active_order->get_currency(),
+                'CreatedAt'   => ( $active_order->get_date_created() ? $active_order->get_date_created()->date( 'Y-m-d\\TH:i:s' ) : '' ),
+                'Items'       => $items,
+                'Shipping'    => array(
+                    'RecipientName' => ( $active_order->get_formatted_shipping_full_name() ?: $active_order->get_formatted_billing_full_name() ),
+                    'Address'       => ( $active_order->get_shipping_address_1() ?: $active_order->get_billing_address_1() ),
+                    'City'          => ( $active_order->get_shipping_city() ?: $active_order->get_billing_city() ),
+                    'CarrierName'   => ( $active_order->get_meta( '_shipping_carrier' ) ?: '' ),
+                    'WaybillNumber' => ( (( $active_order->get_meta( '_tracking_number' ) ?: $active_order->get_meta( '_bosta_tracking_number' ) )) ?: '' ),
+                    'TrackingUrl'   => '',
+                ),
             );
         }
-        $context['ActiveOrder'] = array(
-            'OrderId'     => (string) $active_order->get_id(),
-            'OrderNumber' => $active_order->get_order_number(),
-            'Status'      => $active_order->get_status(),
-            'TotalAmount' => (float) $active_order->get_total(),
-            'Currency'    => $active_order->get_currency(),
-            'CreatedAt'   => ( $active_order->get_date_created() ? $active_order->get_date_created()->date( 'Y-m-d\\TH:i:s' ) : '' ),
-            'Items'       => $items,
-            'Shipping'    => array(
-                'RecipientName' => ( $active_order->get_formatted_shipping_full_name() ?: $active_order->get_formatted_billing_full_name() ),
-                'Address'       => ( $active_order->get_shipping_address_1() ?: $active_order->get_billing_address_1() ),
-                'City'          => ( $active_order->get_shipping_city() ?: $active_order->get_billing_city() ),
-                'CarrierName'   => ( $active_order->get_meta( '_shipping_carrier' ) ?: '' ),
-                'WaybillNumber' => ( (( $active_order->get_meta( '_tracking_number' ) ?: $active_order->get_meta( '_bosta_tracking_number' ) )) ?: '' ),
-                'TrackingUrl'   => '',
-            ),
-        );
+        // Fetch past orders (up to 5)
+        foreach ( array_slice( $orders, 0, 5 ) as $po ) {
+            $context['PastOrders'][] = array(
+                'OrderNumber' => $po->get_order_number(),
+                'Date'        => ( $po->get_date_created() ? $po->get_date_created()->date( 'Y-m-d\\TH:i:s' ) : '' ),
+                'Status'      => $po->get_status(),
+                'Total'       => (float) $po->get_total(),
+                'ItemsCount'  => $po->get_item_count(),
+            );
+        }
+        return rest_ensure_response( $context );
     }
-    // Fetch past orders (up to 5)
-    foreach ( array_slice( $orders, 0, 5 ) as $po ) {
-        $context['PastOrders'][] = array(
-            'OrderNumber' => $po->get_order_number(),
-            'Date'        => ( $po->get_date_created() ? $po->get_date_created()->date( 'Y-m-d\\TH:i:s' ) : '' ),
-            'Status'      => $po->get_status(),
-            'Total'       => (float) $po->get_total(),
-            'ItemsCount'  => $po->get_item_count(),
-        );
-    }
-    return rest_ensure_response( $context );
-}
 
+}
 // -----------------------------------------------------------------------------
 // AUTOMATED WHATSAPP COD ORDER CONFIRMATION
 // -----------------------------------------------------------------------------
@@ -2363,321 +2390,337 @@ add_action(
     20,
     1
 );
-function sahldesk_trigger_whatsapp_cod_confirmation(  $order_id  ) {
-    if ( !$order_id || !class_exists( 'WooCommerce' ) ) {
-        return;
-    }
-    $cloud_config = sahldesk_get_cloud_store_config();
-    $enable_cod = ( isset( $cloud_config['enableWhatsappCod'] ) ? (bool) $cloud_config['enableWhatsappCod'] : '1' === get_option( 'sahldesk_enable_whatsapp_cod', '1' ) );
-    if ( !$enable_cod ) {
-        return;
-    }
-    $order = wc_get_order( $order_id );
-    if ( !$order ) {
-        return;
-    }
-    // Check if payment method is 'cod'
-    if ( 'cod' !== $order->get_payment_method() ) {
-        return;
-    }
-    // Prevent duplicate triggers
-    if ( 'yes' === $order->get_meta( '_sahldesk_cod_whatsapp_sent', true ) ) {
-        return;
-    }
-    $api_key = get_option( 'sahldesk_tenant_api_key', '' );
-    if ( empty( $api_key ) ) {
-        $api_key = get_option( 'ts_tenant_api_key', '' );
-    }
-    if ( empty( $api_key ) ) {
-        return;
-    }
-    // Mark as sent immediately to avoid race conditions and update status to on-hold
-    $order->update_meta_data( '_sahldesk_cod_whatsapp_sent', 'yes' );
-    $order->update_status( 'on-hold', __( 'SahlDesk: Order placed on-hold awaiting customer WhatsApp COD confirmation.', 'sahldesk' ) );
-    $order->save();
-    // Prepare payload
-    $customer_name = $order->get_formatted_billing_full_name();
-    if ( empty( $customer_name ) ) {
-        $customer_name = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
-    }
-    $payload = array(
-        'order_id'       => $order->get_id(),
-        'order_number'   => (string) $order->get_order_number(),
-        'customer_name'  => $customer_name,
-        'customer_phone' => (string) $order->get_billing_phone(),
-        'total_amount'   => (string) $order->get_total(),
-        'currency'       => (string) $order->get_currency(),
-        'store_url'      => get_site_url(),
-    );
-    $api_base = ( defined( 'SAHLDESK_API_BASE_URL' ) ? SAHLDESK_API_BASE_URL : 'https://api.sahldesk.com/api/v1' );
-    $endpoint = rtrim( $api_base, '/' ) . '/whatsapp/orders/cod-trigger';
-    // Dispatch HTTP POST request
-    $response = wp_remote_post( $endpoint, array(
-        'method'      => 'POST',
-        'timeout'     => 5,
-        'blocking'    => true,
-        'headers'     => array(
-            'Content-Type'   => 'application/json',
-            'X-SahlDesk-Key' => $api_key,
-        ),
-        'body'        => wp_json_encode( $payload ),
-        'data_format' => 'body',
-    ) );
-    if ( !is_wp_error( $response ) ) {
-        $code = wp_remote_retrieve_response_code( $response );
-        $body = wp_remote_retrieve_body( $response );
-        if ( $code === 402 || strpos( (string) $body, 'QUOTA_EXCEEDED' ) !== false ) {
-            $order->add_order_note( __( 'SahlDesk: تم تخطي إرسال تأكيد الواتساب لنفاد رصيد الرسائل (0 متبقي). يرجى الترقية لباقة Pro لمتابعة الإرسال.', 'sahldesk' ) );
+if ( !function_exists( 'sahldesk_trigger_whatsapp_cod_confirmation' ) ) {
+    function sahldesk_trigger_whatsapp_cod_confirmation(  $order_id  ) {
+        if ( !$order_id || !class_exists( 'WooCommerce' ) ) {
             return;
         }
+        $cloud_config = sahldesk_get_cloud_store_config();
+        $enable_cod = ( isset( $cloud_config['enableWhatsappCod'] ) ? (bool) $cloud_config['enableWhatsappCod'] : '1' === get_option( 'sahldesk_enable_whatsapp_cod', '1' ) );
+        if ( !$enable_cod ) {
+            return;
+        }
+        $order = wc_get_order( $order_id );
+        if ( !$order ) {
+            return;
+        }
+        // Check if payment method is 'cod'
+        if ( 'cod' !== $order->get_payment_method() ) {
+            return;
+        }
+        // Prevent duplicate triggers
+        if ( 'yes' === $order->get_meta( '_sahldesk_cod_whatsapp_sent', true ) ) {
+            return;
+        }
+        $api_key = get_option( 'sahldesk_tenant_api_key', '' );
+        if ( empty( $api_key ) ) {
+            $api_key = get_option( 'ts_tenant_api_key', '' );
+        }
+        if ( empty( $api_key ) ) {
+            return;
+        }
+        // Mark as sent immediately to avoid race conditions and update status to on-hold
+        $order->update_meta_data( '_sahldesk_cod_whatsapp_sent', 'yes' );
+        $order->update_status( 'on-hold', __( 'SahlDesk: Order placed on-hold awaiting customer WhatsApp COD confirmation.', 'sahldesk' ) );
+        $order->save();
+        // Prepare payload
+        $customer_name = $order->get_formatted_billing_full_name();
+        if ( empty( $customer_name ) ) {
+            $customer_name = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
+        }
+        $payload = array(
+            'order_id'       => $order->get_id(),
+            'order_number'   => (string) $order->get_order_number(),
+            'customer_name'  => $customer_name,
+            'customer_phone' => (string) $order->get_billing_phone(),
+            'total_amount'   => (string) $order->get_total(),
+            'currency'       => (string) $order->get_currency(),
+            'store_url'      => get_site_url(),
+        );
+        $api_base = ( defined( 'SAHLDESK_API_BASE_URL' ) ? SAHLDESK_API_BASE_URL : 'https://api.sahldesk.com/api/v1' );
+        $endpoint = rtrim( $api_base, '/' ) . '/whatsapp/orders/cod-trigger';
+        // Dispatch HTTP POST request
+        $response = wp_remote_post( $endpoint, array(
+            'method'      => 'POST',
+            'timeout'     => 5,
+            'blocking'    => true,
+            'headers'     => array(
+                'Content-Type'   => 'application/json',
+                'X-SahlDesk-Key' => $api_key,
+            ),
+            'body'        => wp_json_encode( $payload ),
+            'data_format' => 'body',
+        ) );
+        if ( !is_wp_error( $response ) ) {
+            $code = wp_remote_retrieve_response_code( $response );
+            $body = wp_remote_retrieve_body( $response );
+            if ( $code === 402 || strpos( (string) $body, 'QUOTA_EXCEEDED' ) !== false ) {
+                $order->add_order_note( __( 'SahlDesk: تم تخطي إرسال تأكيد الواتساب لنفاد رصيد الرسائل (0 متبقي). يرجى الترقية لباقة Pro لمتابعة الإرسال.', 'sahldesk' ) );
+                return;
+            }
+        }
+        // Add private order note
+        $order->add_order_note( __( 'SahlDesk: WhatsApp COD confirmation message triggered.', 'sahldesk' ) );
     }
-    // Add private order note
-    $order->add_order_note( __( 'SahlDesk: WhatsApp COD confirmation message triggered.', 'sahldesk' ) );
-}
 
+}
 // -----------------------------------------------------------------------------
 // AUTOMATED WHATSAPP COD OUT FOR DELIVERY ALERT
 // -----------------------------------------------------------------------------
 // Register Custom Order Status for Out for Delivery
 add_action( 'init', 'sahldesk_register_out_for_delivery_status' );
-function sahldesk_register_out_for_delivery_status() {
-    register_post_status( 'wc-out-for-delivery', array(
-        'label'                     => 'خرج للتوصيل / مع المندوب',
-        'public'                    => true,
-        'exclude_from_search'       => false,
-        'show_in_admin_all_list'    => true,
-        'show_in_admin_status_list' => true,
-        'label_count'               => _n_noop( 'Out for delivery <span class="count">(%s)</span>', 'Out for delivery <span class="count">(%s)</span>', 'sahldesk' ),
-    ) );
-}
-
-add_filter( 'wc_order_statuses', 'sahldesk_add_out_for_delivery_status' );
-function sahldesk_add_out_for_delivery_status(  $order_statuses  ) {
-    $new_statuses = array();
-    foreach ( $order_statuses as $key => $status ) {
-        $new_statuses[$key] = $status;
-        if ( 'wc-processing' === $key ) {
-            $new_statuses['wc-out-for-delivery'] = __( 'Out for Delivery / with Courier', 'sahldesk' );
-        }
+if ( !function_exists( 'sahldesk_register_out_for_delivery_status' ) ) {
+    function sahldesk_register_out_for_delivery_status() {
+        register_post_status( 'wc-out-for-delivery', array(
+            'label'                     => 'خرج للتوصيل / مع المندوب',
+            'public'                    => true,
+            'exclude_from_search'       => false,
+            'show_in_admin_all_list'    => true,
+            'show_in_admin_status_list' => true,
+            'label_count'               => _n_noop( 'Out for delivery <span class="count">(%s)</span>', 'Out for delivery <span class="count">(%s)</span>', 'sahldesk' ),
+        ) );
     }
-    return $new_statuses;
-}
 
+}
+add_filter( 'wc_order_statuses', 'sahldesk_add_out_for_delivery_status' );
+if ( !function_exists( 'sahldesk_add_out_for_delivery_status' ) ) {
+    function sahldesk_add_out_for_delivery_status(  $order_statuses  ) {
+        $new_statuses = array();
+        foreach ( $order_statuses as $key => $status ) {
+            $new_statuses[$key] = $status;
+            if ( 'wc-processing' === $key ) {
+                $new_statuses['wc-out-for-delivery'] = __( 'Out for Delivery / with Courier', 'sahldesk' );
+            }
+        }
+        return $new_statuses;
+    }
+
+}
 add_action(
     'woocommerce_order_status_changed',
     'sahldesk_trigger_cod_out_for_delivery',
     10,
     4
 );
-function sahldesk_trigger_cod_out_for_delivery(
-    $order_id,
-    $old_status,
-    $new_status,
-    $order = null
-) {
-    if ( !$order_id || !class_exists( 'WooCommerce' ) ) {
-        return;
-    }
-    $cloud_config = sahldesk_get_cloud_store_config();
-    $enable_out_for_delivery = ( isset( $cloud_config['enableWhatsAppOutForDelivery'] ) ? (bool) $cloud_config['enableWhatsAppOutForDelivery'] : true );
-    if ( !$enable_out_for_delivery ) {
-        return;
-    }
-    $trigger_status = ( isset( $cloud_config['outForDeliveryTriggerStatus'] ) && !empty( $cloud_config['outForDeliveryTriggerStatus'] ) ? $cloud_config['outForDeliveryTriggerStatus'] : 'out-for-delivery' );
-    $status_slug = str_replace( 'wc-', '', strtolower( (string) $new_status ) );
-    $trigger_slug = str_replace( 'wc-', '', strtolower( $trigger_status ) );
-    if ( $status_slug !== $trigger_slug ) {
-        if ( 'out-for-delivery' === $trigger_slug && 'out_for_delivery' === $status_slug ) {
-            // allow out_for_delivery alias
-        } else {
+if ( !function_exists( 'sahldesk_trigger_cod_out_for_delivery' ) ) {
+    function sahldesk_trigger_cod_out_for_delivery(
+        $order_id,
+        $old_status,
+        $new_status,
+        $order = null
+    ) {
+        if ( !$order_id || !class_exists( 'WooCommerce' ) ) {
             return;
         }
+        $cloud_config = sahldesk_get_cloud_store_config();
+        $enable_out_for_delivery = ( isset( $cloud_config['enableWhatsAppOutForDelivery'] ) ? (bool) $cloud_config['enableWhatsAppOutForDelivery'] : true );
+        if ( !$enable_out_for_delivery ) {
+            return;
+        }
+        $trigger_status = ( isset( $cloud_config['outForDeliveryTriggerStatus'] ) && !empty( $cloud_config['outForDeliveryTriggerStatus'] ) ? $cloud_config['outForDeliveryTriggerStatus'] : 'out-for-delivery' );
+        $status_slug = str_replace( 'wc-', '', strtolower( (string) $new_status ) );
+        $trigger_slug = str_replace( 'wc-', '', strtolower( $trigger_status ) );
+        if ( $status_slug !== $trigger_slug ) {
+            if ( 'out-for-delivery' === $trigger_slug && 'out_for_delivery' === $status_slug ) {
+                // allow out_for_delivery alias
+            } else {
+                return;
+            }
+        }
+        if ( !$order && $order_id ) {
+            $order = wc_get_order( $order_id );
+        }
+        if ( !$order ) {
+            return;
+        }
+        // Check payment method is COD
+        if ( 'cod' !== $order->get_payment_method() ) {
+            return;
+        }
+        // Prevent duplicate triggers
+        if ( 'yes' === $order->get_meta( '_sahldesk_out_for_delivery_sent', true ) ) {
+            return;
+        }
+        $api_key = get_option( 'sahldesk_tenant_api_key', '' );
+        if ( empty( $api_key ) ) {
+            $api_key = get_option( 'ts_tenant_api_key', '' );
+        }
+        if ( empty( $api_key ) ) {
+            return;
+        }
+        // Mark as sent immediately to avoid race conditions
+        $order->update_meta_data( '_sahldesk_out_for_delivery_sent', 'yes' );
+        $order->save();
+        // Prepare payload
+        $customer_name = $order->get_formatted_billing_full_name();
+        if ( empty( $customer_name ) ) {
+            $customer_name = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
+        }
+        $payload = array(
+            'order_number'   => (string) $order->get_order_number(),
+            'customer_phone' => (string) $order->get_billing_phone(),
+            'customer_name'  => $customer_name,
+            'total_amount'   => (string) $order->get_total(),
+            'currency'       => (string) $order->get_currency(),
+            'payment_method' => (string) $order->get_payment_method(),
+        );
+        $api_base = ( defined( 'SAHLDESK_API_BASE_URL' ) ? SAHLDESK_API_BASE_URL : 'https://api.sahldesk.com/api/v1' );
+        $endpoint = rtrim( $api_base, '/' ) . '/whatsapp/triggers/out-for-delivery';
+        // Dispatch non-blocking HTTP POST request
+        wp_remote_post( $endpoint, array(
+            'method'      => 'POST',
+            'timeout'     => 5,
+            'blocking'    => false,
+            'headers'     => array(
+                'Content-Type'   => 'application/json',
+                'X-API-KEY'      => $api_key,
+                'X-SahlDesk-Key' => $api_key,
+            ),
+            'body'        => wp_json_encode( $payload ),
+            'data_format' => 'body',
+        ) );
+        // Add private order note
+        $order->add_order_note( __( 'SahlDesk: WhatsApp Out for Delivery COD alert triggered.', 'sahldesk' ) );
     }
-    if ( !$order && $order_id ) {
-        $order = wc_get_order( $order_id );
-    }
-    if ( !$order ) {
-        return;
-    }
-    // Check payment method is COD
-    if ( 'cod' !== $order->get_payment_method() ) {
-        return;
-    }
-    // Prevent duplicate triggers
-    if ( 'yes' === $order->get_meta( '_sahldesk_out_for_delivery_sent', true ) ) {
-        return;
-    }
-    $api_key = get_option( 'sahldesk_tenant_api_key', '' );
-    if ( empty( $api_key ) ) {
-        $api_key = get_option( 'ts_tenant_api_key', '' );
-    }
-    if ( empty( $api_key ) ) {
-        return;
-    }
-    // Mark as sent immediately to avoid race conditions
-    $order->update_meta_data( '_sahldesk_out_for_delivery_sent', 'yes' );
-    $order->save();
-    // Prepare payload
-    $customer_name = $order->get_formatted_billing_full_name();
-    if ( empty( $customer_name ) ) {
-        $customer_name = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
-    }
-    $payload = array(
-        'order_number'   => (string) $order->get_order_number(),
-        'customer_phone' => (string) $order->get_billing_phone(),
-        'customer_name'  => $customer_name,
-        'total_amount'   => (string) $order->get_total(),
-        'currency'       => (string) $order->get_currency(),
-        'payment_method' => (string) $order->get_payment_method(),
-    );
-    $api_base = ( defined( 'SAHLDESK_API_BASE_URL' ) ? SAHLDESK_API_BASE_URL : 'https://api.sahldesk.com/api/v1' );
-    $endpoint = rtrim( $api_base, '/' ) . '/whatsapp/triggers/out-for-delivery';
-    // Dispatch non-blocking HTTP POST request
-    wp_remote_post( $endpoint, array(
-        'method'      => 'POST',
-        'timeout'     => 5,
-        'blocking'    => false,
-        'headers'     => array(
-            'Content-Type'   => 'application/json',
-            'X-API-KEY'      => $api_key,
-            'X-SahlDesk-Key' => $api_key,
-        ),
-        'body'        => wp_json_encode( $payload ),
-        'data_format' => 'body',
-    ) );
-    // Add private order note
-    $order->add_order_note( __( 'SahlDesk: WhatsApp Out for Delivery COD alert triggered.', 'sahldesk' ) );
-}
 
+}
 // -----------------------------------------------------------------------------
 // WHATSAPP ORDER STATUS REST API ENDPOINT
 // -----------------------------------------------------------------------------
 add_action( 'rest_api_init', 'sahldesk_register_order_status_endpoint' );
-function sahldesk_register_order_status_endpoint() {
-    register_rest_route( 'sahldesk/v1', '/update-order-status', array(
-        'methods'             => 'POST',
-        'callback'            => 'sahldesk_update_order_status_callback',
-        'permission_callback' => 'sahldesk_order_status_permission_check',
-    ) );
-}
+if ( !function_exists( 'sahldesk_register_order_status_endpoint' ) ) {
+    function sahldesk_register_order_status_endpoint() {
+        register_rest_route( 'sahldesk/v1', '/update-order-status', array(
+            'methods'             => 'POST',
+            'callback'            => 'sahldesk_update_order_status_callback',
+            'permission_callback' => 'sahldesk_order_status_permission_check',
+        ) );
+    }
 
-function sahldesk_order_status_permission_check(  WP_REST_Request $request  ) {
-    $api_key = get_option( 'sahldesk_tenant_api_key', '' );
-    if ( empty( $api_key ) ) {
-        $api_key = get_option( 'ts_tenant_api_key', '' );
-    }
-    $header_key = $request->get_header( 'X-SahlDesk-Key' );
-    if ( empty( $api_key ) || empty( $header_key ) || !hash_equals( $api_key, $header_key ) ) {
-        return new WP_Error('unauthorized', 'Invalid or missing API key', array(
-            'status' => 401,
-        ));
-    }
-    return true;
 }
-
-function sahldesk_update_order_status_callback(  WP_REST_Request $request  ) {
-    if ( !class_exists( 'WooCommerce' ) ) {
-        return new WP_Error('woocommerce_missing', 'WooCommerce is not active.', array(
-            'status' => 400,
-        ));
-    }
-    $params = $request->get_json_params();
-    $order_id = ( isset( $params['order_id'] ) ? intval( $params['order_id'] ) : intval( $request->get_param( 'order_id' ) ) );
-    $action = ( isset( $params['action'] ) ? sanitize_text_field( $params['action'] ) : sanitize_text_field( $request->get_param( 'action' ) ) );
-    if ( !$order_id || empty( $action ) ) {
-        return new WP_Error('invalid_params', 'order_id and action are required.', array(
-            'status' => 400,
-        ));
-    }
-    $order = wc_get_order( $order_id );
-    if ( !$order ) {
-        return new WP_Error('order_not_found', 'Order not found.', array(
-            'status' => 404,
-        ));
-    }
-    if ( 'confirm' === $action ) {
-        $order->add_order_note( __( 'Order confirmed by customer via WhatsApp interactive button.', 'sahldesk' ) );
-        if ( 'processing' !== $order->get_status() && 'completed' !== $order->get_status() ) {
-            $order->update_status( 'processing', __( 'Status updated to processing via WhatsApp confirmation.', 'sahldesk' ) );
+if ( !function_exists( 'sahldesk_order_status_permission_check' ) ) {
+    function sahldesk_order_status_permission_check(  WP_REST_Request $request  ) {
+        $api_key = get_option( 'sahldesk_tenant_api_key', '' );
+        if ( empty( $api_key ) ) {
+            $api_key = get_option( 'ts_tenant_api_key', '' );
         }
-    } elseif ( 'cancel' === $action ) {
-        $order->add_order_note( __( 'Order cancelled by customer via WhatsApp interactive button.', 'sahldesk' ) );
-        $order->update_status( 'cancelled', __( 'Status updated to cancelled via WhatsApp cancellation.', 'sahldesk' ) );
-    } else {
-        return new WP_Error('invalid_action', 'Action must be confirm or cancel.', array(
-            'status' => 400,
-        ));
+        $header_key = $request->get_header( 'X-SahlDesk-Key' );
+        if ( empty( $api_key ) || empty( $header_key ) || !hash_equals( $api_key, $header_key ) ) {
+            return new WP_Error('unauthorized', 'Invalid or missing API key', array(
+                'status' => 401,
+            ));
+        }
+        return true;
     }
-    return rest_ensure_response( array(
-        'success' => true,
-    ) );
-}
 
+}
+if ( !function_exists( 'sahldesk_update_order_status_callback' ) ) {
+    function sahldesk_update_order_status_callback(  WP_REST_Request $request  ) {
+        if ( !class_exists( 'WooCommerce' ) ) {
+            return new WP_Error('woocommerce_missing', 'WooCommerce is not active.', array(
+                'status' => 400,
+            ));
+        }
+        $params = $request->get_json_params();
+        $order_id = ( isset( $params['order_id'] ) ? intval( $params['order_id'] ) : intval( $request->get_param( 'order_id' ) ) );
+        $action = ( isset( $params['action'] ) ? sanitize_text_field( $params['action'] ) : sanitize_text_field( $request->get_param( 'action' ) ) );
+        if ( !$order_id || empty( $action ) ) {
+            return new WP_Error('invalid_params', 'order_id and action are required.', array(
+                'status' => 400,
+            ));
+        }
+        $order = wc_get_order( $order_id );
+        if ( !$order ) {
+            return new WP_Error('order_not_found', 'Order not found.', array(
+                'status' => 404,
+            ));
+        }
+        if ( 'confirm' === $action ) {
+            $order->add_order_note( __( 'Order confirmed by customer via WhatsApp interactive button.', 'sahldesk' ) );
+            if ( 'processing' !== $order->get_status() && 'completed' !== $order->get_status() ) {
+                $order->update_status( 'processing', __( 'Status updated to processing via WhatsApp confirmation.', 'sahldesk' ) );
+            }
+        } elseif ( 'cancel' === $action ) {
+            $order->add_order_note( __( 'Order cancelled by customer via WhatsApp interactive button.', 'sahldesk' ) );
+            $order->update_status( 'cancelled', __( 'Status updated to cancelled via WhatsApp cancellation.', 'sahldesk' ) );
+        } else {
+            return new WP_Error('invalid_action', 'Action must be confirm or cancel.', array(
+                'status' => 400,
+            ));
+        }
+        return rest_ensure_response( array(
+            'success' => true,
+        ) );
+    }
+
+}
 // -----------------------------------------------------------------------------
 // 1-CLICK ORDER VIA WHATSAPP ON SINGLE PRODUCT PAGES
 // -----------------------------------------------------------------------------
 add_action( 'woocommerce_after_add_to_cart_button', 'sahldesk_render_whatsapp_order_button', 15 );
-function sahldesk_render_whatsapp_order_button() {
-    $cloud_config = sahldesk_get_cloud_store_config();
-    $enable_buy_now = ( isset( $cloud_config['enableWhatsappBuyNow'] ) ? (bool) $cloud_config['enableWhatsappBuyNow'] : '1' === get_option( 'sahldesk_enable_whatsapp_order', '1' ) );
-    if ( !$enable_buy_now ) {
-        return;
-    }
-    $wa_number = ( !empty( $cloud_config['salesWhatsappNumber'] ) ? $cloud_config['salesWhatsappNumber'] : get_option( 'sahldesk_whatsapp_number', '' ) );
-    if ( empty( $wa_number ) ) {
-        return;
-    }
-    global $product;
-    if ( !$product || !is_a( $product, 'WC_Product' ) ) {
-        return;
-    }
-    $cleaned_phone = preg_replace( '/\\D/', '', $wa_number );
-    if ( empty( $cleaned_phone ) ) {
-        return;
-    }
-    wp_enqueue_script(
-        'sahldesk-wa-order-js',
-        SAHLDESK_PLUGIN_URL . 'assets/js/sahldesk-wa-order.js',
-        array('jquery'),
-        SAHLDESK_PLUGIN_VERSION,
-        true
-    );
-    $is_arabic = strpos( get_locale(), 'ar' ) === 0;
-    wp_localize_script( 'sahldesk-wa-order-js', 'sahldeskWaOrder', array(
-        'phone'       => $cleaned_phone,
-        'msgGreeting' => ( $is_arabic ? 'مرحباً، أود طلب المنتج:' : esc_html__( 'Hello, I would like to order this product:', 'sahldesk' ) ),
-        'lblProduct'  => ( $is_arabic ? 'المنتج' : esc_html__( 'Product', 'sahldesk' ) ),
-        'lblQty'      => ( $is_arabic ? 'الكمية' : esc_html__( 'Quantity', 'sahldesk' ) ),
-        'lblPrice'    => ( $is_arabic ? 'السعر' : esc_html__( 'Price', 'sahldesk' ) ),
-        'lblLink'     => ( $is_arabic ? 'الرابط' : esc_html__( 'Link', 'sahldesk' ) ),
-    ) );
-    $product_id = $product->get_id();
-    $product_name = ( method_exists( $product, 'get_name' ) ? $product->get_name() : get_the_title( $product_id ) );
-    $product_price = ( function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( $product->get_price() ) ) : (string) $product->get_price() );
-    $raw_url = get_permalink( $product_id );
-    if ( empty( $raw_url ) ) {
-        $raw_url = trailingslashit( get_home_url() );
-    }
-    // Clean accidental double slashes while preserving the protocol (e.g. http:// or https://).
-    $product_url = preg_replace( '#([^:])//+#', '$1/', $raw_url );
-    ?>
+if ( !function_exists( 'sahldesk_render_whatsapp_order_button' ) ) {
+    function sahldesk_render_whatsapp_order_button() {
+        $cloud_config = sahldesk_get_cloud_store_config();
+        $enable_buy_now = ( isset( $cloud_config['enableWhatsappBuyNow'] ) ? (bool) $cloud_config['enableWhatsappBuyNow'] : '1' === get_option( 'sahldesk_enable_whatsapp_order', '0' ) );
+        if ( !$enable_buy_now ) {
+            return;
+        }
+        $wa_number = ( !empty( $cloud_config['salesWhatsappNumber'] ) ? $cloud_config['salesWhatsappNumber'] : get_option( 'sahldesk_whatsapp_number', '' ) );
+        if ( empty( $wa_number ) ) {
+            return;
+        }
+        global $product;
+        if ( !$product || !is_a( $product, 'WC_Product' ) ) {
+            return;
+        }
+        $cleaned_phone = preg_replace( '/\\D/', '', $wa_number );
+        if ( empty( $cleaned_phone ) ) {
+            return;
+        }
+        wp_enqueue_script(
+            'sahldesk-wa-order-js',
+            SAHLDESK_PLUGIN_URL . 'assets/js/sahldesk-wa-order.js',
+            array('jquery'),
+            SAHLDESK_PLUGIN_VERSION,
+            true
+        );
+        $is_arabic = strpos( get_locale(), 'ar' ) === 0;
+        wp_localize_script( 'sahldesk-wa-order-js', 'sahldeskWaOrder', array(
+            'phone'       => $cleaned_phone,
+            'msgGreeting' => ( $is_arabic ? 'مرحباً، أود طلب المنتج:' : esc_html__( 'Hello, I would like to order this product:', 'sahldesk' ) ),
+            'lblProduct'  => ( $is_arabic ? 'المنتج' : esc_html__( 'Product', 'sahldesk' ) ),
+            'lblQty'      => ( $is_arabic ? 'الكمية' : esc_html__( 'Quantity', 'sahldesk' ) ),
+            'lblPrice'    => ( $is_arabic ? 'السعر' : esc_html__( 'Price', 'sahldesk' ) ),
+            'lblLink'     => ( $is_arabic ? 'الرابط' : esc_html__( 'Link', 'sahldesk' ) ),
+        ) );
+        $product_id = $product->get_id();
+        $product_name = ( method_exists( $product, 'get_name' ) ? $product->get_name() : get_the_title( $product_id ) );
+        $product_price = ( function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( $product->get_price() ) ) : (string) $product->get_price() );
+        $raw_url = get_permalink( $product_id );
+        if ( empty( $raw_url ) ) {
+            $raw_url = trailingslashit( get_home_url() );
+        }
+        // Clean accidental double slashes while preserving the protocol (e.g. http:// or https://).
+        $product_url = preg_replace( '#([^:])//+#', '$1/', $raw_url );
+        ?>
     <button type="button" id="sahldesk-wa-order-btn" class="button alt" style="background-color: #25D366; color: #fff; margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: bold; border: none; padding: 12px; border-radius: 6px; cursor: pointer;"
         data-product-title="<?php 
-    echo esc_attr( $product_name );
-    ?>"
+        echo esc_attr( $product_name );
+        ?>"
         data-product-price="<?php 
-    echo esc_attr( $product_price );
-    ?>"
+        echo esc_attr( $product_price );
+        ?>"
         data-product-url="<?php 
-    echo esc_url( $product_url );
-    ?>">
+        echo esc_url( $product_url );
+        ?>">
         <span style="font-size: 16px;">💬</span> <?php 
-    echo esc_html__( 'Order via WhatsApp', 'sahldesk' );
-    ?>
+        echo esc_html__( 'Order via WhatsApp', 'sahldesk' );
+        ?>
     </button>
     <?php 
-}
+    }
 
+}
 // -----------------------------------------------------------------------------
 // WhatsApp Abandoned Cart Recovery (Client-Side Capture)
 // -----------------------------------------------------------------------------

@@ -1,28 +1,36 @@
-=== SahlDesk ===
+=== SahlDesk – WhatsApp COD Order Confirmation, Abandoned Cart & AI Helpdesk for WooCommerce ===
 Contributors: asheikh0
 Donate link: https://sahldesk.com
-Tags: woocommerce, helpdesk, whatsapp, customer support, ai agent
+Tags: woocommerce, whatsapp, cash on delivery, abandoned cart, helpdesk
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Advanced ticketing system to centralize customer support with a WooCommerce helpdesk built directly into your dashboard.
+Automate WhatsApp COD order confirmation, recover abandoned carts, manage 1-click RMA returns, and run an AI WooCommerce helpdesk.
 
 == Description ==
 
-SahlDesk is a WooCommerce helpdesk and ticketing system built directly into your WordPress dashboard. Managing a growing e-commerce store means dealing with customer emails, inquiries, and delayed responses. SahlDesk solves this by centralizing your customer support workflow into one interface. Whether your customers need help with order tracking, general inquiries, or managing RMA (Return Merchandise Authorization) and order returns, SahlDesk helps ensure no message falls through the cracks. 
+**Slash Cash-on-Delivery (COD) courier returns, recover abandoned carts, and automate WooCommerce customer support on WhatsApp.**
 
-Our WooCommerce integration syncs customer data, allowing your customer service team to provide responses without leaving WordPress. SahlDesk features native Bilingual/RTL support out of the box, ensuring your interface and customer-facing widgets display correctly in both Arabic and English. Transform your store's support experience and save administrative work with a functional helpdesk.
+SahlDesk is an all-in-one **WhatsApp COD Order Confirmation, Abandoned Cart Recovery, 1-Click RMA, and Bilingual AI Helpdesk** built for WooCommerce stores across MENA (Egypt, Saudi Arabia, UAE) and global e-commerce markets.
+
+Unlike complex plugins that force you to configure Meta Developer apps and tokens before sending a single message, **SahlDesk works out of the box in 60 seconds** via our Managed WhatsApp Gateway (**includes 10 free WhatsApp confirmation messages and 20 free AI Copilot drafts** immediately upon activation) — with full support to connect your own custom Meta WhatsApp Business Account (BYO WABA) as you scale.
+
+### Why WooCommerce Merchants Choose SahlDesk
+* **Eliminate Fake COD Orders & Courier RTO Fees:** Automatically hold new Cash-on-Delivery orders and send an interactive WhatsApp message with **[Confirm Order]** and **[Cancel Order]** buttons. When the customer taps Confirm, the WooCommerce order status moves to Processing automatically.
+* **Prepare Customers Before Courier Arrival:** Trigger automated **Out-for-Delivery WhatsApp alerts** reminding buyers of the exact cash amount to prepare, boosting first-attempt delivery success.
+* **Recover Lost Checkout Revenue:** Capture checkout intent early and win back lost sales with Free Email Cart Recovery or Pro WhatsApp Abandoned Cart Recovery featuring 1-click cart restore links and auto-applied discount coupons.
+* **Resolve Support Tickets 5x Faster with AI:** Centralize emails, storefront tickets, and WhatsApp chats into one Unified Inbox powered by a **Bilingual 1-Click AI Reply Copilot** (English & Arabic/RTL) connected to live WooCommerce order data.
 
 ### Key Free Features
 * **Unified Omnichannel Inbox:** Centralize customer tickets, emails, and WhatsApp inquiries into one dashboard.
 * **Automated WhatsApp COD Order Confirmation:** Automatically place Cash-on-Delivery orders on hold and dispatch interactive WhatsApp confirmation buttons to verify orders and reduce courier return rates (includes 10 free trial WhatsApp messages).
 * **Automated Out-for-Delivery WhatsApp Alerts:** Notify customers on WhatsApp when their order is out for delivery with the exact cash amount to prepare.
 * **Free Email Abandoned Cart Recovery:** Capture checkout intent and automatically send cart recovery emails with 1-click cart restore links at zero cost.
-* **1-Click Order via WhatsApp:** Add a customizable direct WhatsApp order button on WooCommerce product pages.
+* **1-Click Order via WhatsApp:** Add a customizable direct WhatsApp order button on WooCommerce product pages for both simple and variable products.
 * **Bilingual 1-Click AI Reply Copilot:** Generate context-aware support replies in Arabic and English using live WooCommerce order data (includes 20 free trial AI drafts).
 * **WooCommerce Customer Sync & Floating Support Widget:** View customer order history alongside tickets and embed a modern support launcher on your storefront.
 * **Native Bilingual & RTL Support:** Built from the ground up for Arabic (RTL) and English stores.
@@ -36,22 +44,44 @@ Upgrade your customer service operations with SahlDesk Pro, designed for growing
 * **Multi-Agent Roles, Canned Responses, Custom Sub-Statuses & Advanced Analytics:** Scale your support team with granular permissions, pre-written templates, and resolution metrics.
 * **High-Volume Monthly Quotas & On-Demand Booster Packs:** Includes 250 WhatsApp messages and 1,000 AI Copilot drafts per month, with instant in-app top-up boosters.
 
+### نبذة عن إضافة SahlDesk لمتاجر ووكومرس (Arabic Overview)
+إضافة **SahlDesk** هي المنظومة المتكاملة لمتاجر **WooCommerce** في مصر والسعودية والإمارات والشرق الأوسط لزيادة الأرباح وتقليل خسائر الشحن:
+* **تأكيد طلبات الدفع عند الاستلام (COD) عبر واتساب:** إرسال رسالة واتساب تفاعلية تلقائياً بأزرار (تأكيد الطلب / إلغاء الطلب) فور إتمام الشراء، وتحديث حالة الأوردر في ووكومرس آلياً لتقليل نسبة المرتجعات (RTO) وتوفير تكاليف الكول سنتر.
+* **إشعارات خروج الشحنة للتوصيل (Out for Delivery):** تنبيه العميل تلقائياً على واتساب بالمبلغ المطلوب تجهيزه للمندوب.
+* **استرجاع السلات المتروكة (Abandoned Cart Recovery):** استرداد المبيعات المفقودة عبر رسائل واتساب وإيميل تلقائية مع رابط استرجاع السلة وتطبيق كود الخصم بنقرة واحدة.
+* **نظام خدمة عملاء وتذاكر موحد بالذكاء الاصطناعي (AI Copilot) وإدارة المرتجعات (RMA):** صندوق وارد موحد يدعم العربية (RTL) والرد الذكي بالعامية والفصحى مع إدارة طلبات الاستبدال والاسترجاع.
+
 For complete documentation, guides, and live demo, visit [sahldesk.com](https://sahldesk.com).
 
 == External services ==
 This plugin relies on the following third-party services to function:
 * **SahlDesk Web Portal & Support Widget** (https://app.sahldesk.com): The plugin connects to the cloud portal and embeds responsive iframes for customer ticket shortcodes and the frontend floating support widget. Data such as your store's API key, user email, display name, and language settings are transmitted to authenticate and render the interface. Please review our [Terms of Service](https://sahldesk.com/terms-of-service/) and [Privacy Policy](https://sahldesk.com/privacy-policy/).
-* **SahlDesk Cloud API** (https://api.sahldesk.com): This is our cloud backend engine. Data such as store settings, customer emails, support tickets, and WooCommerce order metadata are transmitted to this API to sync tickets, track order inquiries, and generate responses. Please review our [Terms of Service](https://sahldesk.com/terms-of-service/) and [Privacy Policy](https://sahldesk.com/privacy-policy).
+* **SahlDesk Cloud API** (https://api.sahldesk.com): This is our cloud backend engine. Data such as store settings, customer emails, support tickets, and WooCommerce order metadata are transmitted to this API to sync tickets, track order inquiries, and generate responses. Please review our [Terms of Service](https://sahldesk.com/terms-of-service/) and [Privacy Policy](https://sahldesk.com/privacy-policy/).
 * **Freemius** (https://checkout.freemius.com): We use Freemius to provide optional secure license management and premium upgrades. Please review their [Terms of Service](https://freemius.com/terms/) and [Privacy Policy](https://freemius.com/privacy/).
 * **Cloudflare Turnstile** (https://challenges.cloudflare.com): Used on the support widget to protect against spam and bots. Please review Cloudflare's [Website Terms](https://www.cloudflare.com/website-terms/) and [Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
 == Installation ==
 
-1. Upload the plugin files to the `/wp-content/plugins/sahldesk` directory, or install the plugin through the WordPress plugins screen directly.
-2. Activate the plugin through the 'Plugins' screen in WordPress.
-3. Configure the plugin settings through the SahlDesk menu to connect your API.
+1. Install SahlDesk directly through the WordPress **Plugins > Add New** screen, or upload the plugin files to the `/wp-content/plugins/sahldesk` directory.
+2. Activate the plugin through the **Plugins** screen in WordPress.
+3. Open the **SahlDesk** menu in your WordPress dashboard and complete the 60-second self-service registration wizard to unlock your 10 free WhatsApp COD confirmation messages and 20 free AI Copilot drafts immediately.
 
 == Frequently Asked Questions ==
+
+= How does SahlDesk reduce Cash on Delivery (COD) return rates (RTO) in WooCommerce? =
+When a shopper places a Cash on Delivery (COD) order on WooCommerce, SahlDesk automatically sets the order on hold and dispatches an official interactive WhatsApp message with [Confirm Order] and [Cancel Order] buttons. Once the buyer taps Confirm, the WooCommerce order status transitions to Processing automatically, blocking fake orders and saving courier return penalties.
+
+= Do I need a Meta Developer Account or WhatsApp Business API setup to start? =
+No. SahlDesk works out of the box in 60 seconds using our built-in Managed WhatsApp Gateway, giving you 10 free WhatsApp messages and 20 free AI Copilot drafts immediately upon activation. When you are ready to use your own brand number, SahlDesk Pro lets you connect your own custom Meta WhatsApp Business Account (BYO WABA).
+
+= Does SahlDesk support Arabic (RTL) and local MENA dialects for the AI Copilot? =
+Yes. SahlDesk is built natively for both Arabic (RTL) and English stores. Our 1-Click AI Reply Copilot reads live WooCommerce order items and customer history to draft natural replies in English, Modern Standard Arabic, and regional dialects (including Egyptian and GCC Arabic).
+
+= Will SahlDesk slow down my WordPress website or bloat my database? =
+No. SahlDesk uses a decoupled cloud architecture. WhatsApp webhook processing, AI generation, and omnichannel ticket storage run on SahlDesk's cloud infrastructure rather than inside your WordPress database tables, keeping your storefront fast.
+
+= How does Abandoned Cart Recovery work in Free vs. Pro? =
+Both Free and Pro capture checkout intent as soon as a customer enters their contact info at checkout. The Free tier sends automated cart recovery emails with 1-click restore links, while SahlDesk Pro sends automated WhatsApp recovery messages with 1-click checkout restoration and auto-applied discount coupons.
 
 = Does it support Freemius? =
 Yes, we use Freemius for secure license and subscription management.
@@ -65,6 +95,9 @@ Yes, we use Freemius for secure license and subscription management.
 5. Interactive Storefront Support Widget
 
 == Changelog ==
+
+= 2.0.5 =
+* Enhancement: Expanded plugin documentation, FAQ, and bilingual WooCommerce WhatsApp COD workflow guides.
 
 = 2.0.4 =
 * Fix: Enforced strict Freemius AST preprocessor syntax to ensure clean Free build separation and seamless onboarding opt-in flow.
@@ -225,4 +258,3 @@ Yes, we use Freemius for secure license and subscription management.
 * Fix: Fixed a typo in the guest widget script that caused raw translation variable names to appear instead of the actual error messages.
 * Fix: Implemented global HTML5 form validation overrides to ensure the browser strictly respects the WordPress site's Arabic translation settings.
 * Update: Added missing Arabic translations for various frontend error messages.
-
