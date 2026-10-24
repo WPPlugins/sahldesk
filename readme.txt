@@ -4,7 +4,7 @@ Donate link: https://sahldesk.com
 Tags: woocommerce, whatsapp, cash on delivery, abandoned cart, helpdesk
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -95,6 +95,10 @@ Yes, we use Freemius for secure license and subscription management.
 5. Interactive Storefront Support Widget
 
 == Changelog ==
+
+= 2.0.6 =
+* Feature: Added merchant-controlled RMA toggle support in cloud store settings.
+* Enhancement: WooCommerce RMA return actions dynamically respect cloud store configuration.
 
 = 2.0.5 =
 * Enhancement: Expanded plugin documentation, FAQ, and bilingual WooCommerce WhatsApp COD workflow guides.
