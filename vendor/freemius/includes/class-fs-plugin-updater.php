@@ -711,13 +711,23 @@
 
             $icon = $this->_fs->get_local_icon_url();
 
-            if ( ! empty( $icon ) ) {
-                $update->icons = array(
-//                    '1x'      => $icon,
-//                    '2x'      => $icon,
-                    'default' => $icon,
-                );
-            }
+            $slug          = $this->_fs->get_slug();
+            $wporg_icon_1x = 'https://ps.w.org/' . $slug . '/assets/icon-128x128.png';
+            $wporg_icon_2x = 'https://ps.w.org/' . $slug . '/assets/icon-256x256.png';
+
+            $has_valid_custom_icon = ( ! empty( $icon ) && false === strpos( $icon, 'plugin-icon.png' ) );
+
+            $update->icons = array(
+                '1x'      => $has_valid_custom_icon ? $icon : $wporg_icon_1x,
+                '2x'      => $has_valid_custom_icon ? $icon : $wporg_icon_2x,
+                'default' => $has_valid_custom_icon ? $icon : $wporg_icon_2x,
+            );
+
+            $update->banners = array(
+                '1x'      => 'https://ps.w.org/' . $slug . '/assets/banner-772x250.png',
+                '2x'      => 'https://ps.w.org/' . $slug . '/assets/banner-1544x500.png',
+                'default' => 'https://ps.w.org/' . $slug . '/assets/banner-772x250.png',
+            );
 
             if ( $this->_fs->is_premium() && ! empty( $new_version->upgrade_notice ) ) {
                 $update->upgrade_notice = $new_version->upgrade_notice;

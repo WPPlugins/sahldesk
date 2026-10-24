@@ -4,7 +4,7 @@ Donate link: https://sahldesk.com
 Tags: woocommerce, whatsapp, cash on delivery, abandoned cart, helpdesk
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 2.0.6
+Stable tag: 2.0.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -95,6 +95,14 @@ Yes, we use Freemius for secure license and subscription management.
 5. Interactive Storefront Support Widget
 
 == Changelog ==
+
+= 2.0.8 =
+* Compliance: Removed all display icon and banner assets from the plugin distribution directory to comply with WordPress.org SVN asset repository guidelines.
+* Enhancement: Switched Freemius and WordPress dashboard update screen icons and banners to consume official WordPress.org SVN CDN assets (ps.w.org) dynamically.
+
+= 2.0.7 =
+* Fix: Restored branded plugin icon assets for WordPress update screen and Freemius notices.
+* Enhancement: Added 1x and 2x Retina icon support in Freemius updater for high-DPI displays.
 
 = 2.0.6 =
 * Feature: Added merchant-controlled RMA toggle support in cloud store settings.

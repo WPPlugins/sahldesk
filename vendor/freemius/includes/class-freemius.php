@@ -25579,6 +25579,9 @@
             $local_path = $this->apply_filters( 'plugin_icon', false );
 
             if ( is_string( $local_path ) ) {
+                if ( 0 === strpos( $local_path, 'http://' ) || 0 === strpos( $local_path, 'https://' ) ) {
+                    return $local_path;
+                }
                 $icons = array( $local_path );
             } else {
                 $img_dir = WP_FS__DIR_IMG;
@@ -25686,6 +25689,10 @@
                         }
 
                         if ( ! $icon_found ) {
+                            if ( $this->is_plugin() && $this->is_org_repo_compliant() ) {
+                                return 'https://ps.w.org/' . $this->_slug . '/assets/icon-256x256.png';
+                            }
+
                             // No icons found, fallback to default icon.
                             if ( $have_write_permissions ) {
                                 // If have write permissions, copy default icon.
