@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name: SahlDesk
+ * Plugin Name: SahlDesk – COD Order Confirmation, Cart Recovery & AI Helpdesk for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/sahldesk/
  * Description: The complete ticketing system, help desk, AI inbox, and customer support solution.
- * Version: 2.0.8
+ * Version: 2.0.10
  * Author: SahlDesk
  * Author URI: https://sahldesk.com
  * Text Domain: sahldesk
@@ -21,98 +21,92 @@ if ( !defined( 'ABSPATH' ) ) {
 // -----------------------------------------------------------------------------
 // Freemius Dual-Build Lifecycle Handler
 // -----------------------------------------------------------------------------
+$sahldesk_is_premium = false;
+/* @fs_premium_only */
+$sahldesk_is_premium = true;
+/* @fs_end_premium_only */
 if ( function_exists( 'sahldesk_fs' ) ) {
-    sahldesk_fs()->set_basename( false, __FILE__ );
+    sahldesk_fs()->set_basename( $sahldesk_is_premium, __FILE__ );
     return;
-} else {
-    // If Pro is booting and Free sibling is active in WordPress, deactivate Free cleanly
-    if ( function_exists( 'is_plugin_active' ) || file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
-        if ( !function_exists( 'is_plugin_active' ) ) {
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        }
-        if ( plugin_basename( __FILE__ ) !== 'sahldesk/sahldesk.php' && is_plugin_active( 'sahldesk/sahldesk.php' ) ) {
-            deactivate_plugins( 'sahldesk/sahldesk.php', true );
-        }
-    }
-    // DO NOT REMOVE THIS IF, IT IS ESSENTIAL FOR THE DUAL-CODE LOAD HANDLING.
-    if ( !function_exists( 'sahldesk_fs' ) ) {
-        function sahldesk_fs() {
-            global $sahldesk_fs;
-            if ( !isset( $sahldesk_fs ) ) {
-                require_once dirname( __FILE__ ) . '/vendor/freemius/start.php';
-                $sahldesk_fs = fs_dynamic_init( array(
-                    'id'               => '23268',
-                    'slug'             => 'sahldesk',
-                    'type'             => 'plugin',
-                    'public_key'       => 'pk_22da665e521f5fdea813737e64420',
-                    'is_premium'       => false,
-                    'is_premium_only'  => false,
-                    'has_addons'       => false,
-                    'has_paid_plans'   => true,
-                    'is_org_compliant' => true,
-                    'menu'             => array(
-                        'slug'       => 'sahldesk_settings_page',
-                        'first-path' => 'admin.php?page=sahldesk_settings_page',
-                        'support'    => false,
-                        'contact'    => false,
-                        'parent'     => array(
-                            'slug' => 'sahldesk_settings_page',
-                        ),
+}
+// DO NOT REMOVE THIS IF, IT IS ESSENTIAL FOR THE DUAL-CODE LOAD HANDLING.
+if ( !function_exists( 'sahldesk_fs' ) ) {
+    function sahldesk_fs() {
+        global $sahldesk_fs;
+        if ( !isset( $sahldesk_fs ) ) {
+            require_once dirname( __FILE__ ) . '/vendor/freemius/start.php';
+            $sahldesk_fs = fs_dynamic_init( array(
+                'id'               => '23268',
+                'slug'             => 'sahldesk',
+                'type'             => 'plugin',
+                'public_key'       => 'pk_22da665e521f5fdea813737e64420',
+                'is_premium'       => false,
+                'is_premium_only'  => false,
+                'has_addons'       => false,
+                'has_paid_plans'   => true,
+                'is_org_compliant' => true,
+                'menu'             => array(
+                    'slug'       => 'sahldesk_settings_page',
+                    'first-path' => 'admin.php?page=sahldesk_settings_page',
+                    'support'    => false,
+                    'contact'    => false,
+                    'parent'     => array(
+                        'slug' => 'sahldesk_settings_page',
                     ),
-                    'is_live'          => true,
-                ) );
-            }
-            return $sahldesk_fs;
+                ),
+                'is_live'          => true,
+            ) );
         }
-
-        // Init Freemius.
-        sahldesk_fs();
-        do_action( 'sahldesk_fs_loaded' );
-        // Hide native Pricing, Contact Us, Support, and hide Account page if Free
-        sahldesk_fs()->add_filter( 'is_pricing_page_visible', '__return_false' );
-        sahldesk_fs()->add_filter(
-            'is_submenu_visible',
-            function ( $is_visible, $submenu_id ) {
-                if ( in_array( $submenu_id, array(
-                    'pricing',
-                    'contact',
-                    'support',
-                    'contact-us'
-                ), true ) ) {
-                    return false;
-                }
-                if ( 'account' === $submenu_id && !sahldesk_fs()->can_use_premium_code() ) {
-                    return false;
-                }
-                return $is_visible;
-            },
-            10,
-            2
-        );
-        // Pass current WordPress admin locale and language to Freemius checkout
-        sahldesk_fs()->add_filter( 'checkout_url', function ( $url ) {
-            $user_locale = ( function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale() );
-            $checkout_lang = ( 0 === strpos( $user_locale, 'ar' ) ? 'ar' : 'en' );
-            return add_query_arg( array(
-                'locale'   => $checkout_lang,
-                'language' => $checkout_lang,
-            ), $url );
-        } );
-        // Official WordPress.org CDN icon for Freemius notices and update displays
-        sahldesk_fs()->add_filter( 'plugin_icon', function () {
-            return 'https://ps.w.org/sahldesk/assets/icon-256x256.png';
-        } );
-        do_action( 'sahldesk_fs_loaded' );
+        return $sahldesk_fs;
     }
+
+    // Init Freemius.
+    sahldesk_fs();
+    do_action( 'sahldesk_fs_loaded' );
+    // Hide native Pricing, Contact Us, Support, and hide Account page if Free
+    sahldesk_fs()->add_filter( 'is_pricing_page_visible', '__return_false' );
+    sahldesk_fs()->add_filter(
+        'is_submenu_visible',
+        function ( $is_visible, $submenu_id ) {
+            if ( in_array( $submenu_id, array(
+                'pricing',
+                'contact',
+                'support',
+                'contact-us'
+            ), true ) ) {
+                return false;
+            }
+            if ( 'account' === $submenu_id && !sahldesk_fs()->can_use_premium_code() ) {
+                return false;
+            }
+            return $is_visible;
+        },
+        10,
+        2
+    );
+    // Pass current WordPress admin locale and language to Freemius checkout
+    sahldesk_fs()->add_filter( 'checkout_url', function ( $url ) {
+        $user_locale = ( function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale() );
+        $checkout_lang = ( 0 === strpos( $user_locale, 'ar' ) ? 'ar' : 'en' );
+        return add_query_arg( array(
+            'locale'   => $checkout_lang,
+            'language' => $checkout_lang,
+        ), $url );
+    } );
+    // Branded icon for Freemius notices and update displays
+    sahldesk_fs()->add_filter( 'plugin_icon', function () {
+        return dirname( __FILE__ ) . '/vendor/freemius/assets/img/plugin-icon.png';
+    } );
+    do_action( 'sahldesk_fs_loaded' );
 }
 // -----------------------------------------------------------------------------
 // Constants
 // -----------------------------------------------------------------------------
 if ( !defined( 'SAHLDESK_PLUGIN_VERSION' ) ) {
-    define( 'SAHLDESK_PLUGIN_VERSION', '2.0.8' );
+    define( 'SAHLDESK_PLUGIN_VERSION', '2.0.10' );
 }
 if ( !defined( 'SAHLDESK_VERSION' ) ) {
-    define( 'SAHLDESK_VERSION', '2.0.8' );
+    define( 'SAHLDESK_VERSION', '2.0.10' );
 }
 if ( !defined( 'SAHLDESK_PLUGIN_DIR' ) ) {
     define( 'SAHLDESK_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -430,13 +424,6 @@ if ( !function_exists( 'sahldesk_activate' ) ) {
         add_role( 'sahldesk_agent', 'SahlDesk Agent', array(
             'read' => true,
         ) );
-        if ( !function_exists( 'is_plugin_active' ) ) {
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        }
-        // Deactivate free sibling if active
-        if ( is_plugin_active( 'sahldesk/sahldesk.php' ) && plugin_basename( __FILE__ ) !== 'sahldesk/sahldesk.php' ) {
-            deactivate_plugins( 'sahldesk/sahldesk.php', true );
-        }
     }
 
 }
@@ -2476,13 +2463,15 @@ if ( !function_exists( 'sahldesk_trigger_whatsapp_cod_confirmation' ) ) {
 add_action( 'init', 'sahldesk_register_out_for_delivery_status' );
 if ( !function_exists( 'sahldesk_register_out_for_delivery_status' ) ) {
     function sahldesk_register_out_for_delivery_status() {
+        /* translators: %s: number of orders */
+        $label_count = _n_noop( 'Out for delivery <span class="count">(%s)</span>', 'Out for delivery <span class="count">(%s)</span>', 'sahldesk' );
         register_post_status( 'wc-out-for-delivery', array(
             'label'                     => 'خرج للتوصيل / مع المندوب',
             'public'                    => true,
             'exclude_from_search'       => false,
             'show_in_admin_all_list'    => true,
             'show_in_admin_status_list' => true,
-            'label_count'               => _n_noop( 'Out for delivery <span class="count">(%s)</span>', 'Out for delivery <span class="count">(%s)</span>', 'sahldesk' ),
+            'label_count'               => $label_count,
         ) );
     }
 

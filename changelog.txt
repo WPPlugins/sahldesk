@@ -1,0 +1,135 @@
+=== SahlDesk Legacy Changelog (1.x) ===
+
+= 1.8.0 =
+* Feature: Live Quota Balance Monitoring (WhatsApp Messages & AI Copilot Drafts) in WP-Admin with instant refresh.
+* Feature: BYO WABA (Merchant Custom WhatsApp Credentials) support for Pro members.
+* Enhancement: Synced Freemius pricing comparison table with live quota governance allowances.
+* Security: Multi-tenant quota enforcement, rate limiting, and API key verification.
+
+= 1.7.21 =
+* Feature: Added secure REST API endpoint (`/wp-json/sahldesk/v1/customer-crm`) to sync live customer order history, LTV, and shipping tracking with the SahlDesk CRM Side-Panel.
+* Feature: Introduced Live E-Commerce CRM Intelligence in ticket view with customer LTV metrics and 1-click WhatsApp chat.
+* Fix: Improved guest ticket creation and unauthenticated company lookup handling.
+* Security: Hardened attachment validation and multi-tenant data isolation.
+* Enhancement: Added official documentation and live demo link to sahldesk.com.
+
+= 1.6.98 =
+* Core: Prefixed all public shortcodes with sahldesk_ to comply with WordPress.org guidelines.
+* Docs: Refined external services disclosure and documentation.
+
+= 1.6.97 =
+* Core: Prefixed all shortcodes with sahldesk_ to comply with WordPress.org guidelines.
+
+= 1.6.96 =
+* Core: Refactored UI buttons to achieve 100% compliance with WordPress.org Review Directive 6 (zero inline event handlers).
+
+= 1.6.95 =
+* UI: Enforced LTR on email handle field and matched alignment of email/password to name fields.
+
+= 1.6.94 =
+* UI: Updated setup wizard connection string to be inclusive of both WordPress and WooCommerce and added Arabic translation.
+
+= 1.6.93 =
+* UI: Fixed RTL layout and text direction for the email handle input in the setup wizard.
+
+= 1.6.92 =
+* UI: Added missing dashboard strings to internal arabic gettext dictionary.
+
+= 1.6.91 =
+* UI: Compiled Arabic translation `.mo` file for dashboard string rendering.
+
+= 1.6.90 =
+* UI: Added localization/translation string wrappers to the unified dashboard portal.
+
+= 1.6.89 =
+* Security: Eliminated all inline scripts and raw `<script>` tags from the codebase.
+* Security: Hooked Setup Wizard processing to `admin_init` to prevent header conflicts and unsafe redirects.
+* Compliance: Refactored the dashboard to a 100% native UI hub, entirely removing all full-page iframe embeds.
+* Compliance: Standardized all internal prefixes to `sahldesk_` and removed SVN display assets from the distribution zip.
+
+= 1.6.86 =
+* Compliance: Removed redundant Author URI header to comply with WordPress.org unique header URI guidelines.
+
+= 1.6.85 =
+* Compliance: Added explicit external services disclosure for app.sahldesk.com (embedded portal and floating support widget) in readme.txt per WordPress.org Guideline 6.
+
+= 1.6.84 =
+* Update: Updated Free vs Pro upgrade page feature comparison with inbound email-to-ticket conversion, instant email notifications, and WooCommerce order history sync.
+* Fix: Removed non-existent community support reference from free tier.
+
+= 1.6.83 =
+* UX: Removed obsolete single ticket view shortcode from settings table and added graceful portal redirect fallback.
+* Fix: Added responsive centering container for support portal iframe across block and custom themes.
+
+= 1.6.82 =
+* UX: Streamlined settings interface by keeping passwordless magic links active by default and removing redundant guest checkbox.
+
+= 1.6.81 =
+* Fix: Added dedicated toggle to enable or disable the floating support widget from General Settings.
+* UX: Ensure floating widget scripts are strictly suppressed when disabled in settings.
+
+= 1.6.80 =
+* Feature: Upgraded floating support widget to lightweight iframe launcher communicating with centralized React portal.
+* Enhancement: Added native in-dashboard upgrade experience with billing switcher and localized Arabic checkout.
+* Hardening: Strengthened superglobal unslashing, sanitized query parameters, and implemented safe redirects.
+
+= 1.6.58 =
+* Compliance: Removed deprecated load_plugin_textdomain call in compliance with WordPress 4.6+ standards.
+* UX: Replaced overlapping API key eye icon with a standard Show/Hide button properly aligned for RTL/LTR layouts.
+* Integration: Connected direct Freemius product checkout with bilingual Arabic support.
+
+= 1.6.57 =
+* Branding: Preserved SahlDesk brand name untranslated across Arabic interface while localizing all functional menus and labels.
+* Portal Bridge: Verified and refreshed React Upgrade portal routing for both staging and production environments.
+
+= 1.6.56 =
+* Localization: Added complete native Arabic translation for WordPress admin tabs (Inbox, Settings, Upgrade) and Configuration page.
+* Feature: Integrated rich React Portal Upgrade bridge with interactive monthly/annual billing switcher and Freemius Arabic checkout.
+* UX: Refined form fields and show/hide API key toggle for bidirectional LTR/RTL support.
+
+= 1.6.55 =
+* Fix: Suppressed false-positive NonceVerification linter warning on shortcode URL-parameter read.
+* Fix: Restored Upgrade submenu visibility for Free/Trial users (was hidden due to Freemius pricing-page gate).
+
+= 1.6.73 =
+* Fix: Automatically passed WordPress admin locale (ar/en) to Freemius checkout, ensuring the checkout page displays in Arabic with RTL layout when the site language is Arabic.
+
+= 1.6.72 =
+* Fix: Streamlined Freemius deployment workflow to upload full codebase with preprocessor tags, ensuring Pro build includes all premium features (Reports, Canned Responses, Sub-Statuses, User Roles).
+* Fix: Dynamic is_premium flag evaluation for seamless Pro license activation.
+
+= 1.6.71 =
+* Fix: Fetched live dynamic plan pricing directly from Freemius API for the in-dashboard upgrade screen.
+* Fix: Removed trial configuration and trial labels to align with active Freemius plan setup.
+* Fix: Updated CTA button to direct Pro upgrade with instant checkout.
+
+= 1.6.70 =
+* Fix: Resolved fatal error on activating SahlDesk Pro alongside Free version by adding dual-build lifecycle handler and defensive function wrappers.
+* Feature: Added native in-dashboard WordPress upgrade experience with billing cycle switcher, avoiding external redirects.
+* Localization: Added complete Arabic and English translations for the native upgrade dashboard.
+
+= 1.6.54 =
+* Feature: Replaced legacy API Key wizard with a native self-service registration form (Company Name, Email Handle, Admin credentials).
+* Feature: Added API Key show/hide toggle on the Settings page so admins can view or copy their key.
+* Security: Added nonce verification and strict sanitization (wp_unslash + sanitize_*) to all registration POST inputs.
+* Fix: Synced readme.txt Stable tag with plugin header version.
+
+= 1.5.14 =
+* Architectural Refactor: Separated and enqueued all static assets correctly.
+* Compliance: Updated description, added external services disclosure, and made footer links opt-in.
+* Security: Hardened all variables with strict escaping and removed global sessions.
+
+= 1.4.93 =
+* Major internal code refactoring for strict WordPress Coding Standards compliance and enhanced security checking.
+
+= 1.4.92 =
+* Initial release on WordPress.org.
+* Stable Core Baseline: Finalized architectural integrations and robust password generation logic for streamlined onboarding.
+* Fix: Prevented split-brain account creation by strictly normalizing email casing.
+* Fix: Corrected mojibake placeholder text in the "Forgot Password" form.
+
+= 1.4.14 =
+* Fix: Resolved an issue where Categories, Sub-Statuses, and Canned Responses were not being deleted properly from the backend API.
+* Fix: Fixed a typo in the guest widget script that caused raw translation variable names to appear instead of the actual error messages.
+* Fix: Implemented global HTML5 form validation overrides to ensure the browser strictly respects the WordPress site's Arabic translation settings.
+* Update: Added missing Arabic translations for various frontend error messages.
